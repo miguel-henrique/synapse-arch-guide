@@ -65,4 +65,17 @@ export const COURSE_FAQ: Record<number, { q: string; a: string }[]> = {
     { q: 'Can I still use the admin for a system list in an emergency?', a: 'Yes for **adding** an item (the seed adopts it if the manifest later declares the same key) and for retiring one (`isActive`). Then back-port the change to the manifest so the next deploy does not revert or duplicate it.' },
     { q: 'What makes something a "design fork" rather than a code change?', a: 'Two or more valid shapes with different trade-offs that a stakeholder should choose between (cost, consistency, migration risk). The rule is to present them, not to pick silently.' },
   ],
+  12: [
+    { q: 'What is the difference between a topic, an event and a delivery?', a: 'A **topic** is a name (a List item). An **event** is one occurrence on it, with a JSON payload (a `PubSubEvent` row). A **delivery** is one event handed to one subscriber (a `PubSubDelivery` row, unique per event + subscriber) with a status: PENDING, ENQUEUED, DELIVERED, FAILED, RETRYING or SKIPPED.' },
+    { q: 'Are PubSub topics Kafka topics?', a: 'No. One Kafka (Redpanda) topic, `pubsub-events`, carries every event. PubSub topics are names inside the payload, resolved to List items.' },
+    { q: 'Why are the middle slots of a stage topic the stage I left and the stage I reached?', a: 'Each declared move of a STAGE list is its own address (`<from>` in the resourceContext slot, `<to>` in the eventContext slot). A subscriber can bind to one edge exactly, or use `*` and read the rule from List metadata.' },
+    { q: 'Where do I look first when "nothing happened"?', a: 'Admin → PubSub → Logs (`/backoffice/admin/pubsub/events`). No event: the move did not happen or the topic does not exist (seeder not run). Event but no delivery: the subscriber row is missing, inactive, or its pattern does not match. Delivery present: read its status and last error.' },
+  ],
+  13: [
+    { q: 'Why not just call the lead update from the agreement code?', a: 'Then the agreement module would need to know about leads, and the next automation (hosting off after missed payments) would need another edit there. With a subscriber, each new reaction is a row and a handler, and the emitter never changes.' },
+    { q: 'Where is the rule "signed and active convert leads"?', a: 'In data: `modules/agreements/module.json`, items `signed` and `active` of `serviceAgreementStage`, `metadata.advancesLeadTo: "converted"`. Change the value or the stages there, then run `seed:modules --only agreements`. The handler only checks the target is a real lead stage and an allowed move.' },
+    { q: 'Why does the handler go through advanceAndAnnounce and not update the status column?', a: 'The stage engine enforces the moves the List declares, does the compare-and-set, and announces `crm:lead:<from>:stage-changed:converted`. A direct write would skip all three, and anything listening to lead conversions would never hear.' },
+    { q: 'Are old leads backfilled?', a: 'No. Only new signings move leads. Production had 8,863 open leads on organizations with a signed agreement when this was built, so a backfill is a separate decision.' },
+    { q: 'How is this the same as organization.lifecycle.advance?', a: 'Same subscriber pattern (`agreements:service-agreement:*:stage-changed:*`), same style of rule in List metadata (`advancesOrganizationTo` there, `advancesLeadTo` here), same handler contract. The lead version adds identity matching because leads and customers are different rows.' },
+  ],
 };

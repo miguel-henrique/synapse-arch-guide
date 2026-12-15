@@ -66,3 +66,46 @@
 .course__faq-head { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.3rem; }
 .course__faq-head h3 { font-size: 1.15rem; }
 .course__faq-head span { color: var(--text-dim); font-size: 0.85rem; }
+
+/* topic match */
+.tmg__legend { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.68rem; color: var(--text-faint); font-family: 'JetBrains Mono', monospace; margin-bottom: 0.6rem; }
+.tmg__list { background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+.tmg__row { width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.7rem; background: none; border: none; border-top: 1px solid var(--border); color: var(--text-dim); font: inherit; text-align: left; cursor: pointer; }
+.tmg__row:hover { background: var(--bg3); }
+.tmg__slots { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; flex: 1; }
+.tmg__slot { background: var(--bg3); border: 1px solid var(--border2); border-radius: 4px; padding: 0 0.35rem; color: var(--teal-l); }
+.tmg__free input { width: 100%; background: var(--bg3); border: 1px solid var(--border2); color: var(--teal-l); border-radius: 8px; padding: 0.55rem 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; margin: 0.4rem 0 0.6rem; }
+.tmg__free-out { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; display: grid; gap: 0.2rem; margin-bottom: 0.9rem; }
+.tmg__hit { color: var(--green); }
+.tmg__miss { color: var(--text-faint); }
+.tmg__warn { color: var(--yellow); }
+
+/* signing case */
+.scg__ctl { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.scg__ctl .ps-chip { margin-right: 0.4rem; }
+.scg__moves { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+.scg__move { background: var(--bg3); border: 1px solid var(--purple); color: var(--text); border-radius: 8px; padding: 0.5rem 0.85rem; font: inherit; font-size: 0.84rem; cursor: pointer; }
+.scg__move:hover:not(:disabled) { background: rgba(124,108,255,0.18); }
+.scg__move:disabled { opacity: 0.4; cursor: not-allowed; }
+.scg__move--alt { border-color: var(--border2); color: var(--text-dim); }
+.scg__cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.25rem; margin-bottom: 1rem; }
+@media (max-width: 860px) { .scg__cols { grid-template-columns: 1fr; } }
+.scg__lead { padding: 0.55rem 0.75rem; border-top: 1px solid var(--border); font-family: inherit; }
+.scg__lead:first-child { border-top: none; }
+.scg__lead--moved { background: rgba(58,255,140,0.07); }
+.scg__lead-top { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--text); }
+.scg__lead-meta { color: var(--text-faint); font-size: 0.7rem; margin-top: 0.15rem; word-break: break-all; }
+.scg__lead-why { color: var(--text-dim); font-size: 0.74rem; margin-top: 0.25rem; font-family: inherit; }
+.scg__status { font-size: 0.68rem; border-radius: 99px; padding: 0 0.5rem; border: 1px solid var(--border2); }
+.scg__status--open { color: var(--teal-l); }
+.scg__status--closed { color: var(--green); border-color: var(--green); }
+.scg__todos { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.3rem; font-size: 0.86rem; color: var(--text-dim); }
+.scg__todo--ok { color: var(--green); }
+.ps-chip { background: var(--surface); border: 1px solid var(--border2); color: var(--text-dim); border-radius: 999px; padding: 0.35rem 0.8rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.ps-chip--on { color: var(--purple-l); border-color: var(--purple); background: rgba(124,108,255,0.12); }
+.ps-chip:disabled { opacity: 0.4; cursor: default; }
+.ps-steps { list-style: none; display: grid; gap: 0.45rem; }
+.ps-steps li { border-left: 3px solid var(--tone); background: color-mix(in srgb, var(--tone) 7%, var(--bg3)); border-radius: 6px; padding: 0.5rem 0.7rem; display: grid; gap: 0.2rem; font-size: 0.86rem; line-height: 1.55; }
+.ps-steps b { color: var(--tone); font-size: 0.78rem; letter-spacing: 0.03em; }
+.ps-result { margin-top: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid var(--tone); color: var(--tone); }
+.ps-code { font-size: 0.76rem; color: var(--green); white-space: pre; overflow-x: auto; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.9rem; margin: 0.5rem 0 1rem; }

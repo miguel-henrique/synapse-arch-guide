@@ -2,11 +2,14 @@ import { useState } from 'react';
 import './CoursePage.css';
 import { Accordion } from '../components/kit/Kit';
 import { ADVANCED_LEVELS } from '../course/advancedLevels';
+import { PUBSUB_LEVELS } from '../course/pubsubLevels';
 import { COURSE_FAQ } from '../course/faq';
 import SemijoinGame, { type SemijoinActivity } from '../course/games/SemijoinGame';
 import TransformGame, { type TransformActivity } from '../course/games/TransformGame';
 import UrlSourceGame, { type UrlSourceActivity } from '../course/games/UrlSourceGame';
 import VerdictGame, { type VerdictActivity } from '../course/games/VerdictGame';
+import TopicMatchGame, { type TopicMatchActivity } from '../course/games/TopicMatchGame';
+import SigningCaseGame, { type SigningCaseActivity } from '../course/games/SigningCaseGame';
 
 const PROGRESS_KEY = 'sag_course_progress_v2';
 
@@ -43,6 +46,8 @@ export type ActivityType =
   | TransformActivity
   | UrlSourceActivity
   | VerdictActivity
+  | TopicMatchActivity
+  | SigningCaseActivity
   | { kind: 'sort'; prompt: string; items: { id: string; label: string; bucket: string }[]; buckets: { id: string; label: string; color: string }[] }
   | { kind: 'match'; prompt: string; pairs: { term: string; def: string }[] }
   | { kind: 'build'; prompt: string; slots: { id: string; label: string; options: string[]; correct: string }[] }
@@ -772,7 +777,7 @@ const BASE_LEVELS: Level[] = [
   },
 ];
 
-const LEVELS: Level[] = [...BASE_LEVELS, ...ADVANCED_LEVELS];
+const LEVELS: Level[] = [...BASE_LEVELS, ...ADVANCED_LEVELS, ...PUBSUB_LEVELS];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ACTIVITY COMPONENTS
@@ -1125,6 +1130,8 @@ function ActivityRouter({ activity, onComplete }: { activity: ActivityType; onCo
   if (activity.kind === 'transform') return <TransformGame activity={activity} onComplete={onComplete} />;
   if (activity.kind === 'urlsource') return <UrlSourceGame activity={activity} onComplete={onComplete} />;
   if (activity.kind === 'verdict') return <VerdictGame activity={activity} onComplete={onComplete} />;
+  if (activity.kind === 'topicmatch') return <TopicMatchGame activity={activity} onComplete={onComplete} />;
+  if (activity.kind === 'signingcase') return <SigningCaseGame activity={activity} onComplete={onComplete} />;
   return null;
 }
 
@@ -1469,6 +1476,8 @@ function activityMeta(kind: ActivityType['kind']): string {
     case 'transform': return '🧮 Puzzle';
     case 'urlsource': return '🔗 Decode';
     case 'verdict': return '⚖️ Referee';
+    case 'topicmatch': return '📣 Who hears it?';
+    case 'signingcase': return '🎯 Case study';
     default: return '🎮 Practice';
   }
 }
@@ -1678,6 +1687,8 @@ export default function CoursePage() {
                 level.activity.kind === 'semijoin' ? 'Predict the matching rows' :
                 level.activity.kind === 'transform' ? 'Shape the payload' :
                 level.activity.kind === 'urlsource' ? 'Who wrote this parameter?' :
+                level.activity.kind === 'topicmatch' ? 'Who hears this topic?' :
+                level.activity.kind === 'signingcase' ? 'Case study: fire a signing' :
                 level.activity.kind === 'verdict' ? (level.activity.role === 'Triage' ? 'Triage the requests' : 'Referee the decisions') :
                 'Trace the flow'
               }</h3>
@@ -1792,7 +1803,7 @@ export default function CoursePage() {
           {LEVELS.length} levels. Each has an introduction with cross-disciplinary context (databases, data
           structures, software architecture), a hands-on interactive activity, and a knowledge
           check, plus an FAQ. Every level links to the source documentation it draws from. Complete 67%+ of
-          the quiz to pass a level. Progress is saved in this session.
+          the quiz to pass a level. Every level is open, so start with the one you need (PubSub is levels 12 and 13). Progress is saved in this session.
         </p>
         <div className="course__progress-bar-container">
           <div className="course__progress-bar-fill" style={{ width: `${pct}%` }} />
@@ -1806,15 +1817,14 @@ export default function CoursePage() {
       <div className="course__levels">
         {LEVELS.map((level) => {
           const isCompleted = progress.completedLevels.includes(level.id);
-          const isLocked = level.id > 1 && !progress.completedLevels.includes(level.id - 1);
           return (
             <div
               key={level.id}
-              className={`course__level-card card ${isCompleted ? 'course__level-card--done' : ''} ${isLocked ? 'course__level-card--locked' : ''}`}
+              className={`course__level-card card ${isCompleted ? 'course__level-card--done' : ''}`}
               style={{ '--lc-color': level.color } as React.CSSProperties}
             >
               <div className="course__level-left">
-                <div className="course__level-icon">{isCompleted ? '✅' : isLocked ? '🔒' : level.icon}</div>
+                <div className="course__level-icon">{isCompleted ? '✅' : level.icon}</div>
                 <div>
                   <div className="course__level-num">Level {level.id}</div>
                   <div className="course__level-title">{level.title}</div>
@@ -1827,15 +1837,13 @@ export default function CoursePage() {
                   <span>{activityMeta(level.activity.kind)}</span>
                   <span>📝 {level.questions.length} Qs</span>
                 </div>
-                {!isLocked && (
-                  <button
-                    className="course__level-start"
-                    style={{ borderColor: level.color, color: level.color }}
-                    onClick={() => openLevel(level.id)}
-                  >
-                    {isCompleted ? 'Replay' : 'Start'}
-                  </button>
-                )}
+                <button
+                  className="course__level-start"
+                  style={{ borderColor: level.color, color: level.color }}
+                  onClick={() => openLevel(level.id)}
+                >
+                  {isCompleted ? 'Replay' : 'Start'}
+                </button>
               </div>
             </div>
           );

@@ -42,14 +42,14 @@
   gap: 1rem; border-left: 3px solid var(--lc-color); flex-wrap: wrap;
   transition: border-color var(--t), box-shadow var(--t);
 }
-.course__level-card:hover:not(.course__level-card--locked) {
+.course__level-card:hover {
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 .course__level-card--done {
   background: rgba(58,255,140,0.04) !important;
   border-color: var(--green) !important;
 }
-.course__level-card--locked { opacity: 0.45; }
+
 
 .course__level-left { display: flex; align-items: center; gap: 1rem; }
 .course__level-icon { font-size: 1.6rem; }
