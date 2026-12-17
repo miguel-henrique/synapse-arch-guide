@@ -1,4 +1,4 @@
-/* PubSub school: sessions 1-6. Prefix sc-. Uses the global tokens only. */
+/* PubSub school: course modules. Prefix sc-. Uses the global tokens only. */
 
 /* ── session 1: the noticeboard scene ─────────────────────────────────────── */
 .sc-scene { position: relative; display: grid; grid-template-columns: 1fr 1.25fr 1.1fr; gap: 1rem; align-items: center; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1rem 3.2rem; overflow: hidden; margin: 0.5rem 0 1rem; min-height: 330px; }
@@ -93,7 +93,7 @@
 .sc-tag--existing { color: var(--purple-l); border-color: var(--purple); }
 .sc-planned { display: inline-block; margin-bottom: 0.8rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 6px; background: rgba(255,124,58,0.12); border: 1px solid var(--orange); color: var(--orange-l); }
 
-/* ── session 6: see it in Synapse ─────────────────────────────────────────── */
+/* ── see it in Synapse ─────────────────────────────────────────── */
 .sc-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.8rem; margin: 0.5rem 0 1.2rem; }
 .sc-link { display: grid; gap: 0.25rem; text-decoration: none; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 0.9rem 1rem; color: var(--text); transition: border-color var(--t); }
 .sc-link:hover { border-color: var(--purple); }

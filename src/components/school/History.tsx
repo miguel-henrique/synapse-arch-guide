@@ -1,7 +1,7 @@
 import { Callout, Section } from '../kit/Kit';
 import './school.css';
 
-// Session 2: where pub/sub came from. General, well-known facts only, no dates:
+// PubSub course module: where pub/sub came from. General, well-known facts only, no dates:
 // the point is the chain "a problem appeared, this was invented to fix it, and
 // it brought a new problem". The last rung is Synapse's own answer.
 
@@ -77,7 +77,7 @@ const RUNGS: Rung[] = [
     arose: 'In Synapse a lifecycle (agreement stages, lead statuses, organization status) is already a List: each item declares which moves are allowed in its metadata (transitions). The topic seeder turns every declared move into a registered topic with a five-slot name: {scope}:{resource}:{from}:stage-changed:{to}. The stage engine announces on that name after every real move. Subscribers are rows too, so what reacts is data as well; only the handler is code. Even the rule ("a signed agreement converts the lead") is List metadata: advancesLeadTo on the stage item.',
     solved: 'The vocabulary has one source. A move that the List does not declare cannot happen and has no topic; a move that does happen is always announced. New stages produce new topics by running a seeder, with no hand-typed names.',
     cost: 'Rows the code reads do not exist until a seeder creates them, and no deploy runs seeders. That is why "seed:modules" and "seedLifecycleSubscribers" show up in deploy checklists.',
-    now: 'You will watch this happen in session 3: one drag of an agreement to Signed, and a lead moves to Converted with neither module calling the other.',
+    now: 'You will watch this happen in the “One signing, animated” module: one drag of an agreement to Signed, and a lead moves to Converted with neither module calling the other.',
   },
 ];
 
@@ -85,7 +85,7 @@ export default function History() {
   return (
     <>
       <Section
-        label="Session 2"
+        label="Start here"
         title="Where pub/sub came from"
         intro={
           <p>

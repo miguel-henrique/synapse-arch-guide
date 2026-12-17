@@ -3,7 +3,7 @@ import './games.css';
 
 // "Build the pipeline": put the pieces of a real Synapse flow in order (and leave
 // the decoys out), then answer "what happens if..." failure scenarios. Used by
-// Course level 14 and by the PubSub school. Facts are from origin/stage code
+// the PubSub course. Facts are from origin/stage code
 // (stageTransitionService.ts, pubsubWorker.ts, subscriberChannelDelivery.ts,
 // subscriberExecutionService.ts, commsPubsubHandler.ts).
 

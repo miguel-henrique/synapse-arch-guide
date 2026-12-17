@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Callout, Files, Section } from '../kit/Kit';
 import './school.css';
 
-// Session 1: "Pub/sub like I'm 5". A town noticeboard, mapped piece by piece to
+// PubSub course module: "Pub/sub like I'm 5". A town noticeboard, mapped piece by piece to
 // the real Synapse names. Every real name below was checked against the code on
 // origin/stage (Dec 2026): pubsubService.ts, pubsubWorker.ts,
 // subscriberExecutionService.ts, subscriberChannelDelivery.ts.
@@ -147,7 +147,7 @@ export default function Kid() {
   return (
     <>
       <Section
-        label="Session 1"
+        label="Start here"
         title="Pub/sub like I'm 5"
         intro={
           <>

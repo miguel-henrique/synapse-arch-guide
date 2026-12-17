@@ -19,7 +19,7 @@ export const PAGES: { page: Page; label: string }[] = [
   { page: 'howitfits', label: 'How it fits' },
   { page: 'erp', label: 'ERP Manifest' },
   { page: 'deepdives', label: 'Deep Dives' },
-  { page: 'pubsub', label: 'PubSub school' },
+  { page: 'pubsub', label: 'PubSub course' },
   { page: 'modules', label: 'Modules' },
   { page: 'showcase', label: 'Showcase' },
   { page: 'tutorials', label: 'Tutorials' },
@@ -30,6 +30,9 @@ export const PAGES: { page: Page; label: string }[] = [
 ];
 
 export function pageFromHash(hash: string): Page {
-  const id = hash.replace(/^#\/?/, '').split('/')[0] as Page;
+  const parts = hash.replace(/^#\/?/, '').split('/');
+  // The Deep Dives → PubSub tab moved into the PubSub course; keep old links alive.
+  if (parts[0] === 'deepdives' && parts[1] === 'pubsub') return 'pubsub';
+  const id = parts[0] as Page;
   return PAGES.some(p => p.page === id) ? id : 'home';
 }

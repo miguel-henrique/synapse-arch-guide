@@ -195,7 +195,7 @@ export const PUBSUB_LEVELS: Level[] = [
           'The agreement code, which must have failed to call the lead',
         ],
         correct: 1,
-        explanation: 'Returning success with a skipped reason is a normal outcome and shows as DELIVERED. The reason (the stage had no advancesLeadTo, the agreement was internal, no open lead matched) is only in the handler\'s return value: PubSubDelivery stores status, attempts and lastError, not detail. So you re-check each guard: the List rule, the customer identity, and the leads on CI Web Group\'s pipeline. PubSub school → See it in Synapse has the SQL.',
+        explanation: 'Returning success with a skipped reason is a normal outcome and shows as DELIVERED. The reason (the stage had no advancesLeadTo, the agreement was internal, no open lead matched) is only in the handler\'s return value: PubSubDelivery stores status, attempts and lastError, not detail. So you re-check each guard: the List rule, the customer identity, and the leads on CI Web Group\'s pipeline. The “See it in Synapse” module has the SQL.',
       },
       {
         q: 'Why does a second delivery of the same event not convert anything twice?',
@@ -246,14 +246,14 @@ export const PUBSUB_LEVELS: Level[] = [
   // ── LEVEL 14 ─────────────────────────────────────────────────────────────
   {
     id: 14,
-    title: 'PubSub School: Failure, History, Planning',
+    title: 'Failure, History, Planning',
     subtitle: 'The noticeboard, the history, the failure modes and a design still on paper',
     icon: '🏫',
     color: 'var(--green)',
     intro: {
       headline: 'You understand pub/sub when you can say what happens when it breaks.',
       body: [
-        'This level checks the PubSub school (top menu → PubSub school). The sessions are: the noticeboard analogy, where pub/sub came from, one signing animated hop by hop, the planned bulk email as a case study, the build-the-pipeline game, and the checklist for seeing it in Synapse.',
+        'This is the recap before the final game. It pulls together the noticeboard analogy, where pub/sub came from, one signing followed hop by hop, and the planned bulk email, and then asks the question that matters: what happens when a step runs twice, or fails?',
         'The analogy in one breath: the baker (publisher) pins a card (event) on the noticeboard (topic). Villagers (subscribers) signed up for kinds of cards; a courier (the relay) brings each a copy; a receipt book (the delivery row) ticks each (card, villager) once. A villager who keeps failing ends in the lost-and-found (a FAILED delivery).',
         'The history in one breath: direct calls couple the caller to everything it triggers; queues decouple in time but give each message to one consumer; pub/sub fans one message out to many by topic; webhooks do it over HTTP between companies; event-driven design says name events for what happened. Synapse adds one twist: topics are derived from the moves each List declares, and even the rule is List data.',
         'The failure modes that matter, all from the code: announcing is best-effort after the commit, so a failed emit means a Signed agreement and no event; Kafka down means events wait as pending, not lost; a CODE handler gets 3 attempts (2 s, 4 s apart) and then a FAILED row that has no Resend; a duplicate is absorbed by the unique delivery row and by handlers that are safe to run twice; a handler\'s skip reason is not stored.',

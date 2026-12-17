@@ -796,3 +796,6 @@
   .query-builder { flex-direction: column; align-items: stretch; }
   .query-sel, .query-add { width: 100%; }
 }
+
+/* link card to the separate PubSub course */
+.course__pubsub-link { color: inherit; text-decoration: none; margin-bottom: 1.25rem; }

@@ -1,0 +1,93 @@
+/* PubSub course: landing map, module picker sidebar, module footer. Prefix psc-. */
+.psc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+.psc-btn {
+  background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+  padding: 0.55rem 1rem; border-radius: 8px; font: inherit; font-size: 0.88rem; cursor: pointer;
+  transition: all var(--t);
+}
+.psc-btn:hover:not(:disabled) { border-color: var(--purple-l); background: var(--bg3); }
+.psc-btn:disabled { opacity: 0.4; cursor: default; }
+.psc-btn--primary { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
+.psc-btn--primary:hover:not(:disabled) { filter: brightness(1.12); background: var(--purple); }
+.psc-btn--review.psc-btn--on { border-color: var(--yellow); color: var(--yellow); }
+.psc-btn--done.psc-btn--on { border-color: var(--green); color: var(--green); }
+
+.psc-progress { display: flex; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: var(--text-dim); margin: 0.25rem 0 0.9rem; flex-wrap: wrap; }
+.psc-progress__track { flex: 1 1 140px; min-width: 120px; height: 8px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.psc-progress__fill { height: 100%; background: linear-gradient(90deg, var(--purple-l), var(--green)); transition: width 0.3s; }
+
+.psc-review { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.8rem 1rem; margin-bottom: 1.75rem; border: 1px solid var(--yellow); border-radius: var(--radius); background: rgba(250, 204, 21, 0.06); font-size: 0.88rem; }
+.psc-chip { background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 99px; padding: 0.25rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.psc-chip:hover { border-color: var(--yellow); }
+
+/* landing: parts and cards */
+.psc-part { margin-bottom: 2.25rem; }
+.psc-part__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.9rem; margin-bottom: 0.9rem; }
+.psc-part__head h2 { font-size: 1.25rem; margin: 0; }
+.psc-part__head p { color: var(--text-dim); font-size: 0.9rem; margin: 0; flex-basis: 100%; }
+.psc-part__num { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--purple-l); font-weight: 700; }
+.psc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; }
+.psc-card {
+  display: flex; flex-direction: column; gap: 0.4rem; text-align: left; font: inherit; color: var(--text);
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; cursor: pointer;
+  transition: all var(--t);
+}
+.psc-card:hover { border-color: var(--purple-l); transform: translateY(-2px); }
+.psc-card--done { border-color: rgba(52, 211, 153, 0.5); }
+.psc-card--review { border-color: var(--yellow); }
+.psc-card__top { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--text-dim); }
+.psc-card__icon { font-size: 1.3rem; }
+.psc-card__n { text-transform: uppercase; letter-spacing: 0.06em; }
+.psc-card__title { font-weight: 700; font-size: 1rem; }
+.psc-card__blurb { color: var(--text-dim); font-size: 0.85rem; line-height: 1.5; flex: 1; }
+.psc-card__meta { color: var(--text-faint); font-size: 0.75rem; }
+.psc-status { margin-left: auto; font-size: 0.72rem; white-space: nowrap; }
+.psc-status--done { color: var(--green); }
+.psc-status--review { color: var(--yellow); }
+.psc-status--visited { color: var(--purple-l); }
+.psc-status--new { color: var(--text-faint); }
+.psc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; color: var(--text-dim); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.psc-foot p { margin: 0; max-width: 720px; line-height: 1.6; }
+.psc-reset { background: none; border: none; color: var(--text-faint); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.8rem; }
+
+/* module view: sidebar + article */
+.psc-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 2rem; align-items: start; }
+.psc-side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 0.25rem; }
+.psc-side__toggle { display: none; }
+.psc-side__home { background: none; border: none; color: var(--purple-l); font: inherit; font-size: 0.85rem; cursor: pointer; padding: 0; margin-bottom: 0.6rem; }
+.psc-side__part { margin-top: 0.9rem; }
+.psc-side__parttitle { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 0.3rem; font-weight: 700; }
+.psc-side__item {
+  display: flex; gap: 0.55rem; align-items: baseline; width: 100%; text-align: left; font: inherit; font-size: 0.85rem; line-height: 1.35;
+  background: none; border: 1px solid transparent; color: var(--text-dim); padding: 0.4rem 0.55rem; border-radius: 8px; cursor: pointer;
+}
+.psc-side__item:hover { background: var(--bg3); color: var(--text); }
+.psc-side__item--on { background: var(--bg3); border-color: var(--purple-l); color: var(--text); font-weight: 600; }
+.psc-dot { width: 1.1rem; flex: none; text-align: center; font-size: 0.78rem; }
+.psc-dot--done { color: var(--green); }
+.psc-dot--review { color: var(--yellow); }
+.psc-dot--visited { color: var(--purple-l); }
+.psc-dot--new { color: var(--text-faint); }
+
+.psc-main { min-width: 0; }
+.psc-mhead { margin-bottom: 1.5rem; }
+.psc-mhead .section__desc { max-width: 760px; }
+.psc-main .course__intro { margin-bottom: 2rem; }
+.psc-quiz { margin-top: 2.5rem; scroll-margin-top: 90px; }
+.psc-footer {
+  margin-top: 3rem; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2);
+  display: flex; flex-wrap: wrap; gap: 0.9rem 1.5rem; align-items: center; justify-content: space-between;
+}
+.psc-footer__status { font-size: 0.88rem; color: var(--text-dim); }
+.psc-footer .psc-actions { margin: 0; }
+
+@media (max-width: 900px) {
+  .psc-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .psc-side { position: static; max-height: none; overflow: visible; }
+  .psc-side__toggle {
+    display: flex; justify-content: space-between; width: 100%; font: inherit; font-size: 0.9rem; cursor: pointer;
+    background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 0.6rem 0.9rem;
+  }
+  .psc-side__body { display: none; margin-top: 0.6rem; }
+  .psc-side--open .psc-side__body { display: block; }
+}

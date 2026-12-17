@@ -2,7 +2,7 @@ import { Callout, Files, Section } from '../kit/Kit';
 import Walkthrough, { type Actor, type WalkStep } from './Walkthrough';
 import './school.css';
 
-// Session 3: "One signing, animated". Lead -> Converted when an agreement is signed
+// PubSub course module: "One signing, animated". Lead -> Converted when an agreement is signed
 // (ci-connect PR #2114, on origin/stage, NOT yet in production as of Dec 17 2026).
 // Every file and function name below was read on origin/stage. Payload values are
 // illustrative (org 42, agreement 7, lead 1001); the field NAMES are the real ones
@@ -225,7 +225,7 @@ const STEPS: WalkStep[] = [
     ),
     where: [`${WS}/services/subscriberExecutionService.ts : deliverToSubscriber → recordDelivery`, `${WS}/services/subscriberChannelDelivery.ts : recordDelivery`],
     payload: { label: 'PubSubDelivery after the run', value: { eventId: 101, subscriberId: '<Lead lifecycle item id>', status: 'DELIVERED', attempts: 1, lastError: null } },
-    rows: <>Check it in Admin → PubSub → Deliveries, then confirm the lead's <code>status</code> and the <code>audit_events</code> row in SQL (see the checklist in session 6).</>,
+    rows: <>Check it in Admin → PubSub → Deliveries, then confirm the lead's <code>status</code> and the <code>audit_events</code> row in SQL (see the checklist in the “See it in Synapse” module).</>,
     twice: <>The row is terminal now, so any redelivery of event 101 to this subscriber is skipped at step 6.</>,
     fails: <>If the process dies before this write, the row is still PENDING/RETRYING. A RETRYING row older than an hour counts as dead for resends, but CODE is not resendable, so such a case is fixed by a new event, not by a button.</>,
   },
@@ -235,7 +235,7 @@ export default function SigningWalk() {
   return (
     <>
       <Section
-        label="Session 3"
+        label="Real case"
         title="One signing, animated"
         intro={
           <>
@@ -260,7 +260,7 @@ export default function SigningWalk() {
         <Callout kind="warn" title="Three things the docs do not say loudly">
           <strong>1.</strong> Announcing is best-effort and happens after the commit: if the emit fails, the agreement is Signed and
           no lead ever moves, silently. <strong>2.</strong> The handler's <code>detail.skipped</code> reason is returned but never
-          stored, so "DELIVERED but nothing moved" has to be diagnosed by re-checking each guard (the SQL in session 6 does
+          stored, so "DELIVERED but nothing moved" has to be diagnosed by re-checking each guard (the SQL in the “See it in Synapse” module does
           that). <strong>3.</strong> A FAILED CODE delivery has no Resend: the Resend button appears on any FAILED row, but the
           server refuses CODE and JOB subscribers.
         </Callout>

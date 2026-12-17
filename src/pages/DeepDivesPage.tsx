@@ -6,7 +6,6 @@ import UrlAnatomy from '../components/deep/UrlAnatomy';
 import RelationshipDeep from '../components/deep/RelationshipDeep';
 import TransformDeep from '../components/deep/TransformDeep';
 import SchemaB from '../components/deep/SchemaB';
-import PubSubDeep from '../components/deep/PubSubDeep';
 import SignupDeep from '../components/deep/SignupDeep';
 import BillingDeep from '../components/deep/BillingDeep';
 import type { Page } from '../types';
@@ -19,7 +18,6 @@ const TABS = [
   { id: 'rel', label: 'Relationships', icon: '🕸️' },
   { id: 'transform', label: 'TRANSFORM', icon: '🧮' },
   { id: 'schemab', label: 'Lists all the way down', icon: '🧬' },
-  { id: 'pubsub', label: 'PubSub', icon: '📣' },
   { id: 'signup', label: 'Signup → payment', icon: '🧾' },
   { id: 'billing', label: 'Deck billing', icon: '💳' },
 ];
@@ -50,7 +48,7 @@ export default function DeepDivesPage({ setPage }: { setPage: (p: Page) => void 
         }
       >
         <button className="kit-link-btn" onClick={() => setPage('modules')}>See it applied to Leads →</button>{' '}
-        <button className="kit-link-btn" onClick={() => setPage('pubsub')}>PubSub school (animated) →</button>
+        <button className="kit-link-btn" onClick={() => setPage('pubsub')}>PubSub course →</button>
       </PageHeader>
 
       <Tabs tabs={TABS} active={tab} onChange={change} />
@@ -61,7 +59,6 @@ export default function DeepDivesPage({ setPage }: { setPage: (p: Page) => void 
       {tab === 'rel' && <RelationshipDeep />}
       {tab === 'transform' && <TransformDeep />}
       {tab === 'schemab' && <SchemaB />}
-      {tab === 'pubsub' && <PubSubDeep />}
       {tab === 'signup' && <SignupDeep />}
       {tab === 'billing' && <BillingDeep />}
     </div>

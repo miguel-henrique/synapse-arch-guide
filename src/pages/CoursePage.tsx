@@ -2,7 +2,6 @@ import { useState } from 'react';
 import './CoursePage.css';
 import { Accordion } from '../components/kit/Kit';
 import { ADVANCED_LEVELS } from '../course/advancedLevels';
-import { PUBSUB_LEVELS } from '../course/pubsubLevels';
 import { COURSE_FAQ } from '../course/faq';
 import SemijoinGame, { type SemijoinActivity } from '../course/games/SemijoinGame';
 import TransformGame, { type TransformActivity } from '../course/games/TransformGame';
@@ -779,7 +778,7 @@ const BASE_LEVELS: Level[] = [
   },
 ];
 
-const LEVELS: Level[] = [...BASE_LEVELS, ...ADVANCED_LEVELS, ...PUBSUB_LEVELS];
+const LEVELS: Level[] = [...BASE_LEVELS, ...ADVANCED_LEVELS];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ACTIVITY COMPONENTS
@@ -1806,7 +1805,7 @@ export default function CoursePage() {
           {LEVELS.length} levels. Each has an introduction with cross-disciplinary context (databases, data
           structures, software architecture), a hands-on interactive activity, and a knowledge
           check, plus an FAQ. Every level links to the source documentation it draws from. Complete 67%+ of
-          the quiz to pass a level. Every level is open, so start with the one you need (PubSub is levels 12 to 14). Progress is saved in this session.
+          the quiz to pass a level. Every level is open, so start with the one you need. Progress is saved in this session. PubSub has its own course, with modules you can revisit.
         </p>
         <div className="course__progress-bar-container">
           <div className="course__progress-bar-fill" style={{ width: `${pct}%` }} />
@@ -1816,6 +1815,18 @@ export default function CoursePage() {
           <button className="course__reset" onClick={resetProgress}>Reset progress</button>
         </div>
       </div>
+
+      <a className="course__level-card card course__pubsub-link" href="#/pubsub" style={{ '--lc-color': 'var(--pink)' } as React.CSSProperties}>
+        <div className="course__level-left">
+          <div className="course__level-icon">📣</div>
+          <div>
+            <div className="course__level-num">Separate course</div>
+            <div className="course__level-title">PubSub, from zero to the real code</div>
+            <div className="course__level-subtitle">12 modules: like I'm 5, the pieces, the machine, real cases, failure games. Pick any module and redo the hard ones.</div>
+          </div>
+        </div>
+        <div className="course__level-right"><span className="course__level-start" style={{ borderColor: 'var(--pink)', color: 'var(--pink)' }}>Open →</span></div>
+      </a>
 
       <div className="course__levels">
         {LEVELS.map((level) => {

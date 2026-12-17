@@ -2,7 +2,7 @@ import { Callout, Files, Section } from '../kit/Kit';
 import Walkthrough, { type Actor, type WalkStep } from './Walkthrough';
 import './school.css';
 
-// Session 4: case study, PLANNED and not built. Source: the scope doc
+// PubSub course module: case study, PLANNED and not built. Source: the scope doc
 // "Bulk emails to a campaign's event leads" (updated 2026-12-14, waiting on answers
 // from Kathy/Jazmin) checked against origin/stage for the pieces it says exist.
 // "reused" = verified present on origin/stage. "new" = named in the plan as missing.
@@ -88,7 +88,7 @@ const STEPS: WalkStep[] = [
     ),
     where: [`${WS}/modules/comms/comms.service.ts : sendTemplatedEmail`, `${WS}/services/pubsubTopics.ts : COMMS_EMAIL_REQUESTED_TOPIC`],
     payload: { label: 'Payload emitted on comms:email:requested', value: { event: 'comms:email:requested', id: 'comms-<templateKey>-<to>-<timestamp>', templateKey: 'strategy-session-invite', to: ['lead@example.com'], rendered: { subject: '<subject>', html: '<html>' }, from: '<inbox>', entityType: 'Lead', entityId: 1001, sentByUserId: 123 } },
-    rows: <>New <code>PubSubEvent</code>. From here the pipeline is the one from session 3: Postgres, relay, Kafka, executor.</>,
+    rows: <>New <code>PubSubEvent</code>. From here the pipeline is the one from the “One signing, animated” module: Postgres, relay, Kafka, executor.</>,
     twice: <><strong>Nothing de-duplicates two emits.</strong> Calling it twice for lead 1001 is two events and two emails. The protection has to live in the send run (step 3): mark the recipient before emitting, and never emit for one that is not <code>queued</code>.</>,
     fails: <>Unknown template, no recipient: a <code>CommsError</code> thrown synchronously to the tick, which marks that recipient <code>failed</code> and moves on. An emit failure after the mark leaves it <code>sending</code>: decide explicitly whether the tick may retry those.</>,
   },
@@ -98,7 +98,7 @@ const STEPS: WalkStep[] = [
     says: (
       <>
         <p>The seeded CODE subscriber <code>comms.email.deliver</code> runs <code>deliverTemplatedEmailNow</code>: the provider send, and an <code>EmailMessage</code> audit row (sourceModule <code>comms</code>) linked to the template and the entity (the lead). The plan describes a suppression check here too.</p>
-        <p>Retry is the standard CODE retry loop from session 3. <strong>One event per lead matters:</strong> the handler returns success once its loop completes, even if individual recipients failed, and only a loop-level throw retries. With one recipient per event, a retry can only ever repeat that one lead.</p>
+        <p>Retry is the standard CODE retry loop from the “One signing, animated” module. <strong>One event per lead matters:</strong> the handler returns success once its loop completes, even if individual recipients failed, and only a loop-level throw retries. With one recipient per event, a retry can only ever repeat that one lead.</p>
       </>
     ),
     where: [`${WS}/modules/comms/commsPubsubHandler.ts : comms.email.deliver`, `${WS}/modules/comms/comms.service.ts : deliverTemplatedEmailNow`],
@@ -161,15 +161,15 @@ export default function BulkEmailWalk() {
   return (
     <>
       <Section
-        label="Session 4"
+        label="Real case (planned)"
         title="Case study: bulk emails to a campaign's leads"
         intro={
           <>
             <div className="sc-planned">Planned, not built</div>
             <p>
               Sales asked: "send an approved email to the leads of an event campaign, and update each lead afterwards". The scope is
-              written; it is waiting on answers from sales (who approves, which inbox, daily cap, which status after). This session
-              runs the <em>same animation</em> as session 3 on a design that does not exist yet, so you can practise what a
+              written; it is waiting on answers from sales (who approves, which inbox, daily cap, which status after). This module
+              runs the <em>same animation</em> as the “One signing, animated” module on a design that does not exist yet, so you can practise what a
               pub/sub design review looks like: which parts are reused, which are new, and where the failure modes live.
             </p>
             <p>
@@ -205,7 +205,7 @@ export default function BulkEmailWalk() {
           idempotent. Putting them in different subscribers means a failure in the second never re-triggers the first.
         </Callout>
         <Files items={[
-          { path: '~/.workstation/plans/plan-leads-campaign-bulk-email.md', note: 'the scope this session animates (Knowledge → Plans)' },
+          { path: '~/.workstation/plans/plan-leads-campaign-bulk-email.md', note: 'the scope this module animates (Knowledge → Plans)' },
           { path: `${WS}/modules/comms/comms.service.ts`, note: 'sendTemplatedEmail (producer) and deliverTemplatedEmailNow (delivery)' },
           { path: `${WS}/modules/comms/commsPubsubHandler.ts`, note: 'the comms.email.deliver CODE handler' },
           { path: `${WS}/modules/agreements/proposalEmailHandler.ts`, note: 'a working example of a subscriber that sends through comms' },

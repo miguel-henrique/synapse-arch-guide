@@ -1,7 +1,7 @@
 import { Callout, Files, Pill, Section, Steps, type Step } from '../kit/Kit';
 import './school.css';
 
-// Session 6: "See it in Synapse". What every PubSub Admin tab shows (labels read from
+// PubSub course module: "See it in Synapse". What every PubSub Admin tab shows (labels read from
 // apps/synapse-v3/src/pages/PubSubAdmin.tsx and components/admin/pubsub/*.tsx on
 // origin/stage), plus a local checklist for lead -> Converted. SQL table and column
 // names come from the Prisma schema (libs/prisma/src/schema/...), not from memory:
@@ -204,7 +204,7 @@ const STEPS: Step[] = [
       '- `agreements:service-agreement:opportunity:stage-changed:signed`',
       '- `crm:lead:new:stage-changed:converted`, created a moment later by the handler',
       '',
-      'Status goes `pending` → `enqueued`. Click a row for its payload: compare it with the payload in session 3.',
+      'Status goes `pending` → `enqueued`. Click a row for its payload: compare it with the payload in the “One signing, animated” module.',
     ].join('\n'),
   },
   {
@@ -299,13 +299,13 @@ export default function SeeIt() {
   return (
     <>
       <Section
-        label="Session 6"
+        label="Hands on"
         title="See it in Synapse"
         intro={
           <p>
-            Reading is not enough. This session sends you to the real screen, tells you exactly what each tab shows, and walks
+            Reading is not enough. This module sends you to the real screen, tells you exactly what each tab shows, and walks
             you through making a lead become Converted on your own machine, with test records, so you can watch every hop from
-            session 3 happen. <strong>Production does not have the lead feature yet</strong>, so the lead flow only works locally
+            the “One signing, animated” module happen. <strong>Production does not have the lead feature yet</strong>, so the lead flow only works locally
             and on stage.
           </p>
         }

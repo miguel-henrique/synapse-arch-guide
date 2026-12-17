@@ -205,242 +205,268 @@ function LoopSim() {
   );
 }
 
-export default function PubSubDeep() {
+export function PipelineSection() {
   return (
-    <>
-      <Section
-        label="Event pipeline"
-        title="PubSub: how one event becomes deliveries"
-        intro={
-          <>
-            <p>
-              <strong>The problem it solves:</strong> doctrine §8 says <em>all automation goes through pubsub</em>. No
-              business code calls a mail, SMS or webhook provider. Code announces that something happened (a domain
-              event); rows in the database decide who hears about it and how. That keeps recipients, wording and
-              on/off switches out of code, and gives every side effect retry, idempotency and an audit trail.
-            </p>
-            <p>
-              This is the page for the doc Marcos pinned in Slack (also under <strong>Docs → PubSub</strong>, verbatim).
-              Here each piece is a diagram or a simulator, checked against the code on stage. Click any box.
-            </p>
-          </>
-        }
-      >
-        <SvgDiagram width={1100} height={400} nodes={pNodes} edges={pEdges} groups={pGroups} minWidth={940} />
-        <Callout kind="tip" title="Why write to Postgres first, then Kafka?">
-          It is the <strong>outbox</strong> pattern (the ChatGPT write-up Chris shared calls it the "transactional outbox").
-          The event is a durable row before anything is sent, a relay moves rows to Kafka, and the unique delivery row
-          absorbs duplicates, so delivery is <em>at-least-once</em> but each subscriber fires <em>effectively once</em>.
-          One honest caveat: on the generic write path the event row is written <em>after</em> the business write
-          commits, not inside the same transaction (<code>emitPubSubEvent</code> takes no transaction client). A crash
-          between the two can lose that event. Stage moves announce "after commit" on purpose, for the opposite reason:
-          never announce a change that rolled back.
-        </Callout>
-      </Section>
-
-      <Section
-        label="Where they live"
-        title="Topics and subscribers are List items now"
-        intro={
+    <Section
+      label="Event pipeline"
+      title="PubSub: how one event becomes deliveries"
+      intro={
+        <>
           <p>
-            Since migration <code>20261113000500_pubsub_fold</code> (Schema B, Nov 13), there is no <code>PubSubTopic</code>{' '}
-            or <code>PubSubSubscriber</code> table. Both are items of two platform Lists, the same move as recipes and
-            navigation (Deep Dives → <em>Lists all the way down</em>). Events and deliveries stay real tables: they are
-            high-volume history, not vocabulary.
+            <strong>The problem it solves:</strong> doctrine §8 says <em>all automation goes through pubsub</em>. No
+            business code calls a mail, SMS or webhook provider. Code announces that something happened (a domain
+            event); rows in the database decide who hears about it and how. That keeps recipients, wording and
+            on/off switches out of code, and gives every side effect retry, idempotency and an audit trail.
           </p>
-        }
-      >
-        <div className="kit-table-wrap">
-          <table className="kit-table">
-            <thead><tr><th>Concept</th><th>Stored as</th><th>Key fields</th></tr></thead>
-            <tbody>
-              <tr><td>Topic</td><td>item of List <code>pubsubTopic</code></td><td><code>key</code> = <code>label</code> = the topic name (permanent API name); <code>metadata.payloadShape / isDynamic / requiresAuth / customAuth / isSynchronous / onCreate…</code></td></tr>
-              <tr><td>Subscriber</td><td>item of List <code>pubsubSubscriber</code></td><td><code>parentItemId</code> = its topic item (or a <code>topicPattern</code>); <code>metadata.type / config / conditions / resource / payloadShape / inheritShape</code>; <code>isActive</code></td></tr>
-              <tr><td>Subtopic</td><td>an entry of the subscriber's <code>config.subTopics[]</code></td><td><code>topicName, isAsync, delayMs, payloadFilter, conditions</code>. Array order is run order (folded in on Nov 2)</td></tr>
-              <tr><td>Event</td><td>table <code>PubSubEvent</code></td><td><code>topicId</code> → the topic item; <code>payload</code> (with <code>_chain</code>); <code>enqueuedAt</code></td></tr>
-              <tr><td>Delivery</td><td>table <code>PubSubDelivery</code></td><td>unique <code>(eventId, subscriberId)</code>; <code>status, attempts, lastError</code></td></tr>
-              <tr><td>Topic key</td><td>a credential of kind <code>pubsub_topic_key</code></td><td>generated / rotated from the topic form</td></tr>
-            </tbody>
-          </table>
+          <p>
+            This is the page for the doc Marcos pinned in Slack (also under <strong>Docs → PubSub</strong>, verbatim).
+            Here each piece is a diagram or a simulator, checked against the code on stage. Click any box.
+          </p>
+        </>
+      }
+    >
+      <SvgDiagram width={1100} height={400} nodes={pNodes} edges={pEdges} groups={pGroups} minWidth={940} />
+      <Callout kind="tip" title="Why write to Postgres first, then Kafka?">
+        It is the <strong>outbox</strong> pattern (the ChatGPT write-up Chris shared calls it the "transactional outbox").
+        The event is a durable row before anything is sent, a relay moves rows to Kafka, and the unique delivery row
+        absorbs duplicates, so delivery is <em>at-least-once</em> but each subscriber fires <em>effectively once</em>.
+        One honest caveat: on the generic write path the event row is written <em>after</em> the business write
+        commits, not inside the same transaction (<code>emitPubSubEvent</code> takes no transaction client). A crash
+        between the two can lose that event. Stage moves announce "after commit" on purpose, for the opposite reason:
+        never announce a change that rolled back.
+      </Callout>
+    </Section>
+  );
+}
+
+export function StoredSection() {
+  return (
+    <Section
+      label="Where they live"
+      title="Topics and subscribers are List items now"
+      intro={
+        <p>
+          Since migration <code>20261113000500_pubsub_fold</code> (Schema B, Nov 13), there is no <code>PubSubTopic</code>{' '}
+          or <code>PubSubSubscriber</code> table. Both are items of two platform Lists, the same move as recipes and
+          navigation (Deep Dives → <em>Lists all the way down</em>). Events and deliveries stay real tables: they are
+          high-volume history, not vocabulary.
+        </p>
+      }
+    >
+      <div className="kit-table-wrap">
+        <table className="kit-table">
+          <thead><tr><th>Concept</th><th>Stored as</th><th>Key fields</th></tr></thead>
+          <tbody>
+            <tr><td>Topic</td><td>item of List <code>pubsubTopic</code></td><td><code>key</code> = <code>label</code> = the topic name (permanent API name); <code>metadata.payloadShape / isDynamic / requiresAuth / customAuth / isSynchronous / onCreate…</code></td></tr>
+            <tr><td>Subscriber</td><td>item of List <code>pubsubSubscriber</code></td><td><code>parentItemId</code> = its topic item (or a <code>topicPattern</code>); <code>metadata.type / config / conditions / resource / payloadShape / inheritShape</code>; <code>isActive</code></td></tr>
+            <tr><td>Subtopic</td><td>an entry of the subscriber's <code>config.subTopics[]</code></td><td><code>topicName, isAsync, delayMs, payloadFilter, conditions</code>. Array order is run order (folded in on Nov 2)</td></tr>
+            <tr><td>Event</td><td>table <code>PubSubEvent</code></td><td><code>topicId</code> → the topic item; <code>payload</code> (with <code>_chain</code>); <code>enqueuedAt</code></td></tr>
+            <tr><td>Delivery</td><td>table <code>PubSubDelivery</code></td><td>unique <code>(eventId, subscriberId)</code>; <code>status, attempts, lastError</code></td></tr>
+            <tr><td>Topic key</td><td>a credential of kind <code>pubsub_topic_key</code></td><td>generated / rotated from the topic form</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <Callout kind="info" title="What the database still guarantees">
+        The old foreign keys became triggers on <code>list_items</code>: a topic is a platform root item; a subscriber
+        is bound to exactly one topic item or pattern; the type is one of EMAIL, TEXT, API, CODE, JOB; a topic with
+        subscribers cannot be deleted; items never move between these lists. Topic lookups on the emit path are
+        cached for 10 s per process.
+      </Callout>
+    </Section>
+  );
+}
+
+export function NamesSection() {
+  return (
+    <Section
+      label="Nomenclature is API"
+      title="Topic names, and registered vs dynamic topics"
+      intro={
+        <p>
+          Topic names are permanent identifiers (doctrine §9): subscribers, recipe bindings and outside callers
+          all hold the name. Name them <strong>event-shaped</strong> (<code>domain:resource:action</code>: what happened), never
+          delivery-shaped (<code>send-welcome-email</code>: what someone should do about it).
+        </p>
+      }
+    >
+      <div className="kit-table-wrap">
+        <table className="kit-table">
+          <thead><tr><th>Topic</th><th>Emitted by</th></tr></thead>
+          <tbody>
+            <tr><td><code>core:todo:&lt;id&gt;:updated:…</code></td><td>the generic write path (topicBroadcast)</td></tr>
+            <tr><td><code>helpdesk:ticket:&lt;id&gt;:stage-changed:&lt;status&gt;</code></td><td>the stage machine, after commit</td></tr>
+            <tr><td><code>comms:email:requested</code></td><td><code>sendTemplatedEmail</code>, delivered by the CODE subscriber <code>comms.email.deliver</code></td></tr>
+            <tr><td><code>crm:organization:enrich-requested</code></td><td>the <code>enrich</code> action declared in <code>modules/crm/module.json → actions[].topics</code></td></tr>
+            <tr><td><code>system:notification:send</code></td><td>server code only. Any <code>system:*</code> topic needs a verified Super Admin, because its subscribers take <code>to</code>/<code>html</code> from the event</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <Callout kind="info" title="Why topic names carry ids: pattern subscribers">
+        A subscriber can bind to a <code>topicPattern</code> instead of one topic, e.g. the ticket-activity subscriber on{' '}
+        <code>core:todo:*:{'{created,updated}'}:*</code> or billing on <code>agreements:service-agreement:*:stage-changed:signed</code>.
+        The executor loads the exact subscribers of the topic plus every pattern that matches its name. So the name is
+        structured data: put the id and the outcome in the name, and one subscriber can listen to every record.
+      </Callout>
+      <div className="kit-compare" style={{ marginTop: '1rem' }}>
+        <div className="kit-compare__col" style={{ '--cmp-color': 'var(--green)' } as React.CSSProperties}>
+          <div className="kit-compare__title">Registered topic (isDynamic: false)</div>
+          <div className="kit-compare__body">Created on purpose (Synapse UI or a seeder). Can declare a <strong>payload shape</strong>, <strong>auth</strong> requirements and <strong>synchronous</strong> execution. The only kind outside callers can publish to.</div>
         </div>
-        <Callout kind="info" title="What the database still guarantees">
-          The old foreign keys became triggers on <code>list_items</code>: a topic is a platform root item; a subscriber
-          is bound to exactly one topic item or pattern; the type is one of EMAIL, TEXT, API, CODE, JOB; a topic with
-          subscribers cannot be deleted; items never move between these lists. Topic lookups on the emit path are
-          cached for 10 s per process.
-        </Callout>
-      </Section>
-
-      <Section
-        label="Nomenclature is API"
-        title="Topic names, and registered vs dynamic topics"
-        intro={
-          <p>
-            Topic names are permanent identifiers (doctrine §9): subscribers, recipe bindings and outside callers
-            all hold the name. Name them <strong>event-shaped</strong> (<code>domain:resource:action</code>: what happened), never
-            delivery-shaped (<code>send-welcome-email</code>: what someone should do about it).
-          </p>
-        }
-      >
-        <div className="kit-table-wrap">
-          <table className="kit-table">
-            <thead><tr><th>Topic</th><th>Emitted by</th></tr></thead>
-            <tbody>
-              <tr><td><code>core:todo:&lt;id&gt;:updated:…</code></td><td>the generic write path (topicBroadcast)</td></tr>
-              <tr><td><code>helpdesk:ticket:&lt;id&gt;:stage-changed:&lt;status&gt;</code></td><td>the stage machine, after commit</td></tr>
-              <tr><td><code>comms:email:requested</code></td><td><code>sendTemplatedEmail</code>, delivered by the CODE subscriber <code>comms.email.deliver</code></td></tr>
-              <tr><td><code>crm:organization:enrich-requested</code></td><td>the <code>enrich</code> action declared in <code>modules/crm/module.json → actions[].topics</code></td></tr>
-              <tr><td><code>system:notification:send</code></td><td>server code only. Any <code>system:*</code> topic needs a verified Super Admin, because its subscribers take <code>to</code>/<code>html</code> from the event</td></tr>
-            </tbody>
-          </table>
+        <div className="kit-compare__col" style={{ '--cmp-color': 'var(--yellow)' } as React.CSSProperties}>
+          <div className="kit-compare__title">Dynamic topic (isDynamic: true)</div>
+          <div className="kit-compare__body">Auto-created the first time <em>server code</em> emits it or a subscriber subscribes to it (type any name in the subscriber form's topic box). Always async. The external surfaces never create one.</div>
         </div>
-        <Callout kind="info" title="Why topic names carry ids: pattern subscribers">
-          A subscriber can bind to a <code>topicPattern</code> instead of one topic, e.g. the ticket-activity subscriber on{' '}
-          <code>core:todo:*:{'{created,updated}'}:*</code> or billing on <code>agreements:service-agreement:*:stage-changed:signed</code>.
-          The executor loads the exact subscribers of the topic plus every pattern that matches its name. So the name is
-          structured data: put the id and the outcome in the name, and one subscriber can listen to every record.
-        </Callout>
-        <div className="kit-compare" style={{ marginTop: '1rem' }}>
-          <div className="kit-compare__col" style={{ '--cmp-color': 'var(--green)' } as React.CSSProperties}>
-            <div className="kit-compare__title">Registered topic (isDynamic: false)</div>
-            <div className="kit-compare__body">Created on purpose (Synapse UI or a seeder). Can declare a <strong>payload shape</strong>, <strong>auth</strong> requirements and <strong>synchronous</strong> execution. The only kind outside callers can publish to.</div>
-          </div>
-          <div className="kit-compare__col" style={{ '--cmp-color': 'var(--yellow)' } as React.CSSProperties}>
-            <div className="kit-compare__title">Dynamic topic (isDynamic: true)</div>
-            <div className="kit-compare__body">Auto-created the first time <em>server code</em> emits it or a subscriber subscribes to it (type any name in the subscriber form's topic box). Always async. The external surfaces never create one.</div>
-          </div>
-        </div>
-      </Section>
+      </div>
+    </Section>
+  );
+}
 
-      <Section
-        label="Simulator"
-        title="Inside one delivery: the seven steps of executeSubscriber"
-        intro={
-          <p>
-            Every subscriber of an event runs this pipeline. Flip the switches and watch where it stops and what ends up
-            on the <code>PubSubDelivery</code> row. That row is the first thing to check in Admin → PubSub → Deliveries
-            when "the email didn't go out".
-          </p>
-        }
-      >
-        <DeliverySim />
-        <Callout kind="real" title="Step 4 is not in the README">
-          Marcos's doc lists idempotency → shape → MTEL conditions → subtopics → deliver. The code has one more gate
-          between conditions and subtopics: <strong>CREAM-PIE recipe bindings</strong> (multitenancy P3). A recipe can be
-          bound to a subscriber or a topic and veto deliveries, using the event's organization to pick which
-          organization's bindings apply. It is the same recipe system the boards use, applied to events.
-        </Callout>
-        <Files items={[{ path: `${WS}/services/subscriberExecutionService.ts:508-700`, note: 'executeSubscriber: the seven steps, in order' }]} />
-      </Section>
+export function SimulatorSection() {
+  return (
+    <Section
+      label="Simulator"
+      title="Inside one delivery: the seven steps of executeSubscriber"
+      intro={
+        <p>
+          Every subscriber of an event runs this pipeline. Flip the switches and watch where it stops and what ends up
+          on the <code>PubSubDelivery</code> row. That row is the first thing to check in Admin → PubSub → Deliveries
+          when "the email didn't go out".
+        </p>
+      }
+    >
+      <DeliverySim />
+      <Callout kind="real" title="Step 4 is not in the README">
+        Marcos's doc lists idempotency → shape → MTEL conditions → subtopics → deliver. The code has one more gate
+        between conditions and subtopics: <strong>CREAM-PIE recipe bindings</strong> (multitenancy P3). A recipe can be
+        bound to a subscriber or a topic and veto deliveries, using the event's organization to pick which
+        organization's bindings apply. It is the same recipe system the boards use, applied to events.
+      </Callout>
+      <Files items={[{ path: `${WS}/services/subscriberExecutionService.ts:508-700`, note: 'executeSubscriber: the seven steps, in order' }]} />
+    </Section>
+  );
+}
 
-      <Section
-        label="Payloads"
-        title="Data shapes, payload filters and merge tags"
-        intro={
-          <p>
-            A <strong>data shape</strong> is a flat list of fields a topic promises (or a subscriber requires). It is the
-            contract between who emits and who listens, the PubSub version of a typed interface.
-          </p>
-        }
-      >
-        <pre className="ps-code">{`[
-  { "path": "organization.name", "label": "Organization Name", "type": "string", "required": true  },
-  { "path": "contact.email",     "label": "Contact Email",     "type": "string", "required": false }
+export function PayloadsSection() {
+  return (
+    <Section
+      label="Payloads"
+      title="Data shapes, payload filters and merge tags"
+      intro={
+        <p>
+          A <strong>data shape</strong> is a flat list of fields a topic promises (or a subscriber requires). It is the
+          contract between who emits and who listens, the PubSub version of a typed interface.
+        </p>
+      }
+    >
+      <pre className="ps-code">{`[
+{ "path": "organization.name", "label": "Organization Name", "type": "string", "required": true  },
+{ "path": "contact.email",     "label": "Contact Email",     "type": "string", "required": false }
 ]`}</pre>
-        <ul className="kit-prose">
-          <li><strong>Topics</strong> declare the shape they carry. <strong>Subscribers</strong> inherit it (<code>inheritShape: true</code>, the default) or declare their own.</li>
-          <li>The shape editor can <strong>import</strong> fields from a Resource (a Prisma model) or another topic, with Merge or Replace.</li>
-          <li><strong>Merge tags</strong> come from the effective shape as <code>{'{{ event.path }}'}</code>. With no shape, the picker falls back to the subscriber's resource fields as <code>{'{{ record.path }}'}</code> (the record is loaded at delivery time).</li>
-          <li>Also available: <code>topic.*</code>, <code>now</code>, <code>secrets.*</code>. Transforms use <code>{'{{ expr | transform }}'}</code> (MTEL, <code>libs/mtel</code>).</li>
-          <li>A subtopic's <strong>payloadFilter</strong> maps output paths to MTEL expressions, so a chain can reshape the payload between topics. An empty filter passes the payload through.</li>
-        </ul>
-        <Callout kind="info" title="Conditions are CREAM-PQL">
-          Delivery conditions are saved as <code>{'{ logic: "AND", rules: [{ field: "event.action", operator: "equals", value: "created" }] }'}</code>.
-          The executor routes them through CREAM-PQL's <code>normalizeConditions → compilePredicate</code>, so the MTEL{' '}
-          <code>operator:</code> form and the canonical <code>op:</code> form read the same. It is the one condition dialect (doctrine §3),
-          used for boards and events alike.
-        </Callout>
-      </Section>
+      <ul className="kit-prose">
+        <li><strong>Topics</strong> declare the shape they carry. <strong>Subscribers</strong> inherit it (<code>inheritShape: true</code>, the default) or declare their own.</li>
+        <li>The shape editor can <strong>import</strong> fields from a Resource (a Prisma model) or another topic, with Merge or Replace.</li>
+        <li><strong>Merge tags</strong> come from the effective shape as <code>{'{{ event.path }}'}</code>. With no shape, the picker falls back to the subscriber's resource fields as <code>{'{{ record.path }}'}</code> (the record is loaded at delivery time).</li>
+        <li>Also available: <code>topic.*</code>, <code>now</code>, <code>secrets.*</code>. Transforms use <code>{'{{ expr | transform }}'}</code> (MTEL, <code>libs/mtel</code>).</li>
+        <li>A subtopic's <strong>payloadFilter</strong> maps output paths to MTEL expressions, so a chain can reshape the payload between topics. An empty filter passes the payload through.</li>
+      </ul>
+      <Callout kind="info" title="Conditions are CREAM-PQL">
+        Delivery conditions are saved as <code>{'{ logic: "AND", rules: [{ field: "event.action", operator: "equals", value: "created" }] }'}</code>.
+        The executor routes them through CREAM-PQL's <code>normalizeConditions → compilePredicate</code>, so the MTEL{' '}
+        <code>operator:</code> form and the canonical <code>op:</code> form read the same. It is the one condition dialect (doctrine §3),
+        used for boards and events alike.
+      </Callout>
+    </Section>
+  );
+}
 
-      <Section
-        label="Chains"
-        title="Subtopics, topic chains and loop protection"
-        intro={
-          <p>
-            A subscriber can publish follow-up topics when it fires, so one event can drive a small workflow
-            (<code>form-submitted → lead-scored → crm-sync</code>) with no code. Subtopics fire only when the parent's own shape
-            and conditions pass. <strong>Async</strong> ones (the default) fire before the parent delivers. <strong>Sync</strong> ones fire after it,
-            in array order, each after its <code>delayMs</code>.
-          </p>
-        }
-      >
-        <LoopSim />
-        <p className="kit-prose">
-          The cap is per topic per chain, not a total depth. An intentional loop under the cap (re-scoring until a
-          condition settles) is allowed: use the subtopic's payloadFilter and conditions as the reducer that ends it. The
-          Synapse form also walks the subscriber → subtopic graph when you add one and warns{' '}
-          <em>"The potential for an infinite loop has been detected…"</em> (Dismiss / Remove Topic).
+export function ChainsSection() {
+  return (
+    <Section
+      label="Chains"
+      title="Subtopics, topic chains and loop protection"
+      intro={
+        <p>
+          A subscriber can publish follow-up topics when it fires, so one event can drive a small workflow
+          (<code>form-submitted → lead-scored → crm-sync</code>) with no code. Subtopics fire only when the parent's own shape
+          and conditions pass. <strong>Async</strong> ones (the default) fire before the parent delivers. <strong>Sync</strong> ones fire after it,
+          in array order, each after its <code>delayMs</code>.
         </p>
-      </Section>
+      }
+    >
+      <LoopSim />
+      <p className="kit-prose">
+        The cap is per topic per chain, not a total depth. An intentional loop under the cap (re-scoring until a
+        condition settles) is allowed: use the subtopic's payloadFilter and conditions as the reducer that ends it. The
+        Synapse form also walks the subscriber → subtopic graph when you add one and warns{' '}
+        <em>"The potential for an infinite loop has been detected…"</em> (Dismiss / Remove Topic).
+      </p>
+    </Section>
+  );
+}
 
-      <Section
-        label="From outside"
-        title="/pubsub/v1/publish: chains, sync topics and per-topic auth"
-        intro={
-          <p>
-            <code>POST /pubsub/v1/publish/lead-created/lead-scored/crm-sync</code> publishes three topics with one body. They are
-            processed <strong>in order</strong>: a registered topic with <code>isSynchronous: true</code> runs its subscribers inline, and
-            the next topic waits for it (middleware-style). Every other topic is written as an event and delivered later by the worker.
-          </p>
-        }
-      >
-        <pre className="ps-code">{`{ "success": true, "message": "Published 3 topic(s)",
-  "results": [
-    { "topic": "lead-created", "eventId": 101, "registered": true,  "mode": "sync"  },
-    { "topic": "lead-scored",  "eventId": 102, "registered": true,  "mode": "async" },
-    { "topic": "crm-sync",     "eventId": 103, "registered": false, "mode": "async" } ] }`}</pre>
-        <div className="kit-table-wrap">
-          <table className="kit-table">
-            <thead><tr><th>Topic is…</th><th>Caller needs</th></tr></thead>
-            <tbody>
-              <tr><td><Pill color="var(--teal)">customAuth</Pill> with a generated key</td><td><code>X-API-Key: &lt;topic key&gt;</code> (or <code>Authorization: Bearer</code>)</td></tr>
-              <tr><td><Pill color="var(--purple-l)">requiresAuth</Pill> (default)</td><td>API token with <code>route:pubsub-v1</code>, or a JWT, of <strong>verified internal staff</strong> (a tenant user gets 403)</td></tr>
-              <tr><td><Pill color="var(--green)">public</Pill> (no auth flags)</td><td>nothing</td></tr>
-              <tr><td><Pill color="var(--pink)">system:*</Pill></td><td>standard auth <strong>and</strong> a verified Super Admin</td></tr>
-              <tr><td><Pill color="var(--text-dim)">not registered</Pill></td><td>refused: 404 to verified staff, 401/403 to everyone else, so nobody can probe which names exist</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p className="kit-prose">
-          Across a chain the <strong>strictest</strong> rule wins, and with several custom-auth topics the key must match every
-          one. The same rules guard <code>/api/pubsub/emit</code> and <code>?publish=</code> (<code>modules/pubsub/topicPublishAuth.ts</code>).
+export function PublishSection() {
+  return (
+    <Section
+      label="From outside"
+      title="/pubsub/v1/publish: chains, sync topics and per-topic auth"
+      intro={
+        <p>
+          <code>POST /pubsub/v1/publish/lead-created/lead-scored/crm-sync</code> publishes three topics with one body. They are
+          processed <strong>in order</strong>: a registered topic with <code>isSynchronous: true</code> runs its subscribers inline, and
+          the next topic waits for it (middleware-style). Every other topic is written as an event and delivered later by the worker.
         </p>
-      </Section>
+      }
+    >
+      <pre className="ps-code">{`{ "success": true, "message": "Published 3 topic(s)",
+"results": [
+  { "topic": "lead-created", "eventId": 101, "registered": true,  "mode": "sync"  },
+  { "topic": "lead-scored",  "eventId": 102, "registered": true,  "mode": "async" },
+  { "topic": "crm-sync",     "eventId": 103, "registered": false, "mode": "async" } ] }`}</pre>
+      <div className="kit-table-wrap">
+        <table className="kit-table">
+          <thead><tr><th>Topic is…</th><th>Caller needs</th></tr></thead>
+          <tbody>
+            <tr><td><Pill color="var(--teal)">customAuth</Pill> with a generated key</td><td><code>X-API-Key: &lt;topic key&gt;</code> (or <code>Authorization: Bearer</code>)</td></tr>
+            <tr><td><Pill color="var(--purple-l)">requiresAuth</Pill> (default)</td><td>API token with <code>route:pubsub-v1</code>, or a JWT, of <strong>verified internal staff</strong> (a tenant user gets 403)</td></tr>
+            <tr><td><Pill color="var(--green)">public</Pill> (no auth flags)</td><td>nothing</td></tr>
+            <tr><td><Pill color="var(--pink)">system:*</Pill></td><td>standard auth <strong>and</strong> a verified Super Admin</td></tr>
+            <tr><td><Pill color="var(--text-dim)">not registered</Pill></td><td>refused: 404 to verified staff, 401/403 to everyone else, so nobody can probe which names exist</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="kit-prose">
+        Across a chain the <strong>strictest</strong> rule wins, and with several custom-auth topics the key must match every
+        one. The same rules guard <code>/api/pubsub/emit</code> and <code>?publish=</code> (<code>modules/pubsub/topicPublishAuth.ts</code>).
+      </p>
+    </Section>
+  );
+}
 
-      <Section label="Building with it" title="The rules, as a checklist">
-        <ul className="kit-prose">
-          <li>Need an email, SMS, webhook or notification? <strong>Emit a domain event</strong> and add (or seed) a subscriber. Never call SendGrid, Twilio or <code>fetch(webhook)</code> from business code.</li>
-          <li>Recipients live in <strong>subscriber rows</strong> or <code>NotificationRoute</code>, never in code.</li>
-          <li>Name the topic for <strong>what happened</strong> (<code>crm:lead:qualified</code>), and treat the name as permanent.</li>
-          <li>Give a topic a <strong>data shape</strong> when others will subscribe to it, so a missing field shows up as a SKIPPED row instead of a blank email.</li>
-          <li>Money paths whose side effect fails emit a durable <code>system:fulfillment:failure</code> event instead of logging to stdout.</li>
-          <li>Testing: Preview and Test work for EMAIL / TEXT / API subscribers, not CODE. Never "Resend" old <code>comms:email:requested</code> deliveries to test, because they are real client emails.</li>
-        </ul>
-        <Files
-          items={[
-            { path: 'docs/pubsub/README.md', note: 'the reference doc (Docs → PubSub)' },
-            { path: 'docs/pubsub/DECISIONS-automailer-migration.md', note: 'decisions D1–D11 behind doctrine §8' },
-            { path: `${WS}/services/pubsubService.ts`, note: 'emitPubSubEvent / emitExplicitTopics / emitTopicEvent' },
-            { path: `${WS}/workers/pubsubWorker.ts`, note: 'enqueue loop + deliverLoop' },
-            { path: `${WS}/services/subscriberExecutionService.ts`, note: 'per-subscriber pipeline, subtopics, loop cap' },
-            { path: `${WS}/services/payloadShapeService.ts`, note: 'validatePayloadAgainstShape' },
-            { path: `${WS}/modules/pubsub/`, note: '/pubsub/v1 publish, /api/pubsub management, topicPublishAuth' },
-            { path: 'libs/prisma/src/utils/pubsubItems.ts', note: 'topics & subscribers as List items' },
-            { path: 'libs/prisma/src/schema/migrations/20261113000500_pubsub_fold/README.md', note: 'the fold, field by field' },
-            { path: 'apps/synapse-v3/src/components/admin/pubsub/', note: 'Admin → PubSub screens' },
-          ]}
-        />
-      </Section>
-    </>
+export function RulesSection() {
+  return (
+    <Section label="Building with it" title="The rules, as a checklist">
+      <ul className="kit-prose">
+        <li>Need an email, SMS, webhook or notification? <strong>Emit a domain event</strong> and add (or seed) a subscriber. Never call SendGrid, Twilio or <code>fetch(webhook)</code> from business code.</li>
+        <li>Recipients live in <strong>subscriber rows</strong> or <code>NotificationRoute</code>, never in code.</li>
+        <li>Name the topic for <strong>what happened</strong> (<code>crm:lead:qualified</code>), and treat the name as permanent.</li>
+        <li>Give a topic a <strong>data shape</strong> when others will subscribe to it, so a missing field shows up as a SKIPPED row instead of a blank email.</li>
+        <li>Money paths whose side effect fails emit a durable <code>system:fulfillment:failure</code> event instead of logging to stdout.</li>
+        <li>Testing: Preview and Test work for EMAIL / TEXT / API subscribers, not CODE. Never "Resend" old <code>comms:email:requested</code> deliveries to test, because they are real client emails.</li>
+      </ul>
+      <Files
+        items={[
+          { path: 'docs/pubsub/README.md', note: 'the reference doc (Docs → PubSub)' },
+          { path: 'docs/pubsub/DECISIONS-automailer-migration.md', note: 'decisions D1–D11 behind doctrine §8' },
+          { path: `${WS}/services/pubsubService.ts`, note: 'emitPubSubEvent / emitExplicitTopics / emitTopicEvent' },
+          { path: `${WS}/workers/pubsubWorker.ts`, note: 'enqueue loop + deliverLoop' },
+          { path: `${WS}/services/subscriberExecutionService.ts`, note: 'per-subscriber pipeline, subtopics, loop cap' },
+          { path: `${WS}/services/payloadShapeService.ts`, note: 'validatePayloadAgainstShape' },
+          { path: `${WS}/modules/pubsub/`, note: '/pubsub/v1 publish, /api/pubsub management, topicPublishAuth' },
+          { path: 'libs/prisma/src/utils/pubsubItems.ts', note: 'topics & subscribers as List items' },
+          { path: 'libs/prisma/src/schema/migrations/20261113000500_pubsub_fold/README.md', note: 'the fold, field by field' },
+          { path: 'apps/synapse-v3/src/components/admin/pubsub/', note: 'Admin → PubSub screens' },
+        ]}
+      />
+    </Section>
   );
 }

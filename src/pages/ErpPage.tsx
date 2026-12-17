@@ -53,7 +53,7 @@ const nodes: DiagramNode[] = [
     detail: <p>Listings and boards render from a declared view (<code>resourceViews/*.ts</code>), the guesser's defaults and the module's recipes. Action buttons come from the node's <code>actionKeys</code> → <code>actions[]</code>.</p>,
     files: [`${SV3}/components/entity-list/EntityList.tsx`] },
   { id: 'ps', x: 828, y: 268, w: 240, h: 86, label: 'PubSub', sub: 'actions[].topics · domain events\nsubscribers = List items', color: 'var(--orange-l)',
-    detail: <p>A manifest action names the topics it emits (<code>enrich → crm:organization:enrich-requested</code>). Subscribers are not in the manifest: they are rows (List items) seeded by bootstrap code or created in Admin → PubSub. Deep Dives → PubSub has the whole pipeline.</p> },
+    detail: <p>A manifest action names the topics it emits (<code>enrich → crm:organization:enrich-requested</code>). Subscribers are not in the manifest: they are rows (List items) seeded by bootstrap code or created in Admin → PubSub. The PubSub course has the whole pipeline.</p> },
   { id: 'ctx', x: 564, y: 374, w: 504, h: 50, label: 'React context machine (ErpProvider): org → identity/ability → modules → menu', color: 'var(--blue)',
     detail: <p>The "React Template Context Service". Its order is a correctness rule: abilities resolve <em>after</em> the organization (the same person can be admin in one tenant and guest in another), and the menu resolves <em>after</em> modules (otherwise it briefly shows places the tenant has not bought).</p>,
     files: [`${SV3}/erp/useErpBootstrap.ts:1-27`, `${SV3}/erp/ErpProvider.tsx`] },
@@ -104,10 +104,10 @@ const MAP: MapRow[] = [
     study: { label: 'Deep Dives → URL Anatomy', page: 'deepdives', hash: 'url' } },
   { ns: 'events (topics, subscribers)', status: 'partial',
     today: <><code>actions[].topics</code> names what an action emits. Topics and subscribers live as List items (<code>pubsubTopic</code> / <code>pubsubSubscriber</code>), seeded by bootstrap code or made in Admin → PubSub, not declared in the manifest.</>,
-    study: { label: 'Deep Dives → PubSub', page: 'deepdives', hash: 'pubsub' } },
+    study: { label: 'PubSub course → The pipeline', page: 'pubsub', hash: 'pipeline' } },
   { ns: 'workflows', status: 'partial',
     today: <>STAGE lists (gated transitions in item metadata, <code>transitionAndAnnounce</code>) plus PubSub subtopic chains. No general declarative workflow engine.</>,
-    study: { label: 'Deep Dives → PubSub (chains)', page: 'deepdives', hash: 'pubsub' } },
+    study: { label: 'PubSub course → Chains', page: 'pubsub', hash: 'chains' } },
   { ns: 'ui (menu, listings, detail, actions)', status: 'yes',
     today: <><code>navigation[]</code> (Workspace / Item / CreamPie nodes), <code>recipes[]</code> as perspectives, <code>actionKeys</code> → action buttons, <code>resourceViews</code> templates for listings and boards.</>,
     study: { label: 'How it fits → Operations area', page: 'howitfits' } },
@@ -433,7 +433,7 @@ export default function ErpPage({ setPage }: { setPage: (p: Page) => void }) {
         <div className="erp-next">
           <button className="kit-link-btn" onClick={() => go('tutorials', 'my-first-recipe')}>1. Make your own recipe →</button>
           <button className="kit-link-btn" onClick={() => go('howitfits', 'operations')}>2. How a manifest becomes a workspace →</button>
-          <button className="kit-link-btn" onClick={() => go('deepdives', 'pubsub')}>3. PubSub end to end →</button>
+          <button className="kit-link-btn" onClick={() => go('pubsub')}>3. PubSub course, from zero to the real code →</button>
           <button className="kit-link-btn" onClick={() => go('docs', 'doctrine')}>4. Doctrine §1–§10 →</button>
         </div>
       </Section>
