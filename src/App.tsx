@@ -8,6 +8,7 @@ import CoursePage from './pages/CoursePage';
 import GlossaryPage from './pages/GlossaryPage';
 import DocumentationPage from './pages/DocumentationPage';
 import DeepDivesPage from './pages/DeepDivesPage';
+import PubSubSchoolPage from './pages/PubSubSchoolPage';
 import ModulesPage from './pages/ModulesPage';
 import ShowcasePage from './pages/ShowcasePage';
 import TutorialsPage from './pages/TutorialsPage';
@@ -58,6 +59,7 @@ export default function App() {
         {page === 'howitfits' && <FitsTogetherPage setPage={setPage} />}
         {page === 'erp'       && <ErpPage       setPage={setPage} />}
         {page === 'deepdives' && <DeepDivesPage setPage={setPage} />}
+        {page === 'pubsub'    && <PubSubSchoolPage setPage={setPage} />}
         {page === 'modules'   && <ModulesPage   setPage={setPage} />}
         {page === 'showcase'  && <ShowcasePage  setPage={setPage} />}
         {page === 'tutorials' && <TutorialsPage setPage={setPage} />}

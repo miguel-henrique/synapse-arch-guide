@@ -49,7 +49,8 @@ export default function DeepDivesPage({ setPage }: { setPage: (p: Page) => void 
           </>
         }
       >
-        <button className="kit-link-btn" onClick={() => setPage('modules')}>See it applied to Leads →</button>
+        <button className="kit-link-btn" onClick={() => setPage('modules')}>See it applied to Leads →</button>{' '}
+        <button className="kit-link-btn" onClick={() => setPage('pubsub')}>PubSub school (animated) →</button>
       </PageHeader>
 
       <Tabs tabs={TABS} active={tab} onChange={change} />

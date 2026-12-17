@@ -10,6 +10,7 @@ import UrlSourceGame, { type UrlSourceActivity } from '../course/games/UrlSource
 import VerdictGame, { type VerdictActivity } from '../course/games/VerdictGame';
 import TopicMatchGame, { type TopicMatchActivity } from '../course/games/TopicMatchGame';
 import SigningCaseGame, { type SigningCaseActivity } from '../course/games/SigningCaseGame';
+import PipelineGame, { type PipelineActivity } from '../course/games/PipelineGame';
 
 const PROGRESS_KEY = 'sag_course_progress_v2';
 
@@ -48,6 +49,7 @@ export type ActivityType =
   | VerdictActivity
   | TopicMatchActivity
   | SigningCaseActivity
+  | PipelineActivity
   | { kind: 'sort'; prompt: string; items: { id: string; label: string; bucket: string }[]; buckets: { id: string; label: string; color: string }[] }
   | { kind: 'match'; prompt: string; pairs: { term: string; def: string }[] }
   | { kind: 'build'; prompt: string; slots: { id: string; label: string; options: string[]; correct: string }[] }
@@ -1132,6 +1134,7 @@ function ActivityRouter({ activity, onComplete }: { activity: ActivityType; onCo
   if (activity.kind === 'verdict') return <VerdictGame activity={activity} onComplete={onComplete} />;
   if (activity.kind === 'topicmatch') return <TopicMatchGame activity={activity} onComplete={onComplete} />;
   if (activity.kind === 'signingcase') return <SigningCaseGame activity={activity} onComplete={onComplete} />;
+  if (activity.kind === 'pipeline') return <PipelineGame activity={activity} onComplete={onComplete} />;
   return null;
 }
 
@@ -1803,7 +1806,7 @@ export default function CoursePage() {
           {LEVELS.length} levels. Each has an introduction with cross-disciplinary context (databases, data
           structures, software architecture), a hands-on interactive activity, and a knowledge
           check, plus an FAQ. Every level links to the source documentation it draws from. Complete 67%+ of
-          the quiz to pass a level. Every level is open, so start with the one you need (PubSub is levels 12 and 13). Progress is saved in this session.
+          the quiz to pass a level. Every level is open, so start with the one you need (PubSub is levels 12 to 14). Progress is saved in this session.
         </p>
         <div className="course__progress-bar-container">
           <div className="course__progress-bar-fill" style={{ width: `${pct}%` }} />

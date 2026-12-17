@@ -5,6 +5,7 @@ export type Page =
   | 'howitfits'
   | 'erp'
   | 'deepdives'
+  | 'pubsub'
   | 'modules'
   | 'showcase'
   | 'tutorials'
@@ -18,6 +19,7 @@ export const PAGES: { page: Page; label: string }[] = [
   { page: 'howitfits', label: 'How it fits' },
   { page: 'erp', label: 'ERP Manifest' },
   { page: 'deepdives', label: 'Deep Dives' },
+  { page: 'pubsub', label: 'PubSub school' },
   { page: 'modules', label: 'Modules' },
   { page: 'showcase', label: 'Showcase' },
   { page: 'tutorials', label: 'Tutorials' },

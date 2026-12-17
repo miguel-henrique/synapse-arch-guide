@@ -109,3 +109,25 @@
 .ps-steps b { color: var(--tone); font-size: 0.78rem; letter-spacing: 0.03em; }
 .ps-result { margin-top: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid var(--tone); color: var(--tone); }
 .ps-code { font-size: 0.76rem; color: var(--green); white-space: pre; overflow-x: auto; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.9rem; margin: 0.5rem 0 1rem; }
+
+/* pipeline builder + what-if */
+.plg__title { font-size: 1.05rem; margin-bottom: 0.4rem; }
+.plg__chosen { list-style: none; display: grid; gap: 0.4rem; margin-bottom: 0.8rem; min-height: 54px; }
+.plg__empty { color: var(--text-faint); font-size: 0.85rem; padding: 0.6rem; border: 1px dashed var(--border2); border-radius: 8px; list-style: none; }
+.plg__piece { display: grid; grid-template-columns: 28px 1fr auto; gap: 0.6rem; align-items: start; background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 0.5rem 0.65rem; font-size: 0.86rem; line-height: 1.5; }
+.plg__piece--ok { border-color: var(--green); background: rgba(58,255,140,0.06); }
+.plg__piece--no { border-color: var(--pink); background: rgba(255,79,170,0.07); }
+.plg__n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bg3); font-size: 0.75rem; font-weight: 800; color: var(--purple-l); }
+.plg__txt small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--teal-l); margin-top: 0.1rem; }
+.plg__txt em { display: block; font-style: normal; color: var(--pink); font-size: 0.8rem; margin-top: 0.25rem; }
+.plg__btns { display: flex; gap: 0.25rem; }
+.plg__btns button { background: var(--bg3); border: 1px solid var(--border2); color: var(--text-dim); border-radius: 5px; width: 26px; height: 26px; cursor: pointer; font: inherit; }
+.plg__btns button:disabled { opacity: 0.3; cursor: default; }
+.plg__pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+.plg__card { text-align: left; background: var(--bg3); border: 1px dashed var(--border2); color: var(--text); border-radius: 8px; padding: 0.6rem 0.75rem; font: inherit; font-size: 0.84rem; line-height: 1.5; cursor: pointer; }
+.plg__card:hover { border-color: var(--purple); border-style: solid; }
+.plg__card small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--text-dim); margin-top: 0.2rem; }
+.plg__row { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-start; }
+.plg__fb { font-size: 0.86rem; color: var(--yellow); line-height: 1.6; }
+.plg__why { padding-left: 1.2rem; display: grid; gap: 0.5rem; font-size: 0.86rem; line-height: 1.6; color: var(--text-dim); margin: 0.6rem 0; }
+.plg__why strong { color: var(--text); }

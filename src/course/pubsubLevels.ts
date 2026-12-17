@@ -1,10 +1,11 @@
-// PubSub levels (12–13): the event machine, then a worked case study.
+// PubSub levels (12–14): the event machine, a worked case study, then the school.
 // Level 12 teaches the pieces; level 13 follows one real feature end to end:
 // "a lead moves to Converted when its customer signs" (ci-connect PR #2114).
 // Sources: docs/pubsub/README.md, docs/architecture/DOCTRINE.md §8, and the
 // code on origin/stage (leadLifecycleAdvance.ts, seed-LifecycleSubscribers.ts,
 // modules/agreements/module.json). Deep Dives → PubSub has the full pipeline.
 import type { Level } from '../pages/CoursePage';
+import { PIPELINE_ACTIVITY } from './games/PipelineGame';
 
 export const PUBSUB_LEVELS: Level[] = [
   // ── LEVEL 12 ─────────────────────────────────────────────────────────────
@@ -189,12 +190,12 @@ export const PUBSUB_LEVELS: Level[] = [
         q: 'The event arrives, the delivery shows DELIVERED, but no lead moved. Where do you look next?',
         options: [
           'Re-run the seeder',
-          'The delivery\'s detail.skipped (for example no-open-leads, internal-organization or stage-advances-no-lead)',
+          'The handler\'s skip reasons (no-open-leads, internal-organization, stage-advances-no-lead…), which you must re-check yourself because they are not stored on the delivery',
           'Restart Kafka',
           'The agreement code, which must have failed to call the lead',
         ],
         correct: 1,
-        explanation: 'Returning success with a skipped reason is a normal outcome and shows as DELIVERED. The reason says whether the stage had no advancesLeadTo, the agreement was internal, or no open lead matched.',
+        explanation: 'Returning success with a skipped reason is a normal outcome and shows as DELIVERED. The reason (the stage had no advancesLeadTo, the agreement was internal, no open lead matched) is only in the handler\'s return value: PubSubDelivery stores status, attempts and lastError, not detail. So you re-check each guard: the List rule, the customer identity, and the leads on CI Web Group\'s pipeline. PubSub school → See it in Synapse has the SQL.',
       },
       {
         q: 'Why does a second delivery of the same event not convert anything twice?',
@@ -239,6 +240,152 @@ export const PUBSUB_LEVELS: Level[] = [
         ],
         correct: 1,
         explanation: 'Rows the code reads do not exist until a seeder creates them, and no deploy runs seeders. Without the metadata the handler finds no advancesLeadTo; without the subscriber row nothing listens.',
+      },
+    ],
+  },
+  // ── LEVEL 14 ─────────────────────────────────────────────────────────────
+  {
+    id: 14,
+    title: 'PubSub School: Failure, History, Planning',
+    subtitle: 'The noticeboard, the history, the failure modes and a design still on paper',
+    icon: '🏫',
+    color: 'var(--green)',
+    intro: {
+      headline: 'You understand pub/sub when you can say what happens when it breaks.',
+      body: [
+        'This level checks the PubSub school (top menu → PubSub school). The sessions are: the noticeboard analogy, where pub/sub came from, one signing animated hop by hop, the planned bulk email as a case study, the build-the-pipeline game, and the checklist for seeing it in Synapse.',
+        'The analogy in one breath: the baker (publisher) pins a card (event) on the noticeboard (topic). Villagers (subscribers) signed up for kinds of cards; a courier (the relay) brings each a copy; a receipt book (the delivery row) ticks each (card, villager) once. A villager who keeps failing ends in the lost-and-found (a FAILED delivery).',
+        'The history in one breath: direct calls couple the caller to everything it triggers; queues decouple in time but give each message to one consumer; pub/sub fans one message out to many by topic; webhooks do it over HTTP between companies; event-driven design says name events for what happened. Synapse adds one twist: topics are derived from the moves each List declares, and even the rule is List data.',
+        'The failure modes that matter, all from the code: announcing is best-effort after the commit, so a failed emit means a Signed agreement and no event; Kafka down means events wait as pending, not lost; a CODE handler gets 3 attempts (2 s, 4 s apart) and then a FAILED row that has no Resend; a duplicate is absorbed by the unique delivery row and by handlers that are safe to run twice; a handler\'s skip reason is not stored.',
+        'The planned bulk email shows how to review a design: what is reused (templates, sendTemplatedEmail, the comms subscriber, advanceStageIfAllowed), what is new (approval, send run, batch tick, unsubscribe, after-send subscriber), and where the failure isolation goes (the thing that must not repeat is separate from the things that may).',
+      ],
+      highlight: 'Pub/sub is a chain of small, durable hand-offs. Each hand-off has a story for "twice" and a story for "fails". Know both.',
+    },
+    concepts: [
+      {
+        icon: '🧺',
+        discipline: 'Messaging',
+        term: 'Dead-letter handling',
+        body: 'A dead letter is a message that could not be processed after its retries. Many brokers have a separate dead-letter queue. Synapse has no separate queue: the dead letter is a PubSubDelivery row in status FAILED with lastError, an alert text, and no automatic redelivery. For EMAIL, TEXT and API subscribers an admin can Resend it; for CODE subscribers a new event is the way back.',
+      },
+      {
+        icon: '🧾',
+        discipline: 'Distributed Systems',
+        term: 'The dual-write gap',
+        body: 'Changing a row and announcing it are two writes. The outbox pattern makes the event a row so it is durable, but unless the event is inserted in the same transaction as the change, a crash between them loses the event. Stage moves announce after commit on purpose (never announce a rolled-back change) and accept that gap.',
+      },
+      {
+        icon: '🎚️',
+        discipline: 'Reliability',
+        term: 'Failure isolation',
+        body: 'Put the step you cannot safely repeat (sending an email) in a different consumer from the steps you can make idempotent (status, note, follow-up). A failure in the second then never re-triggers the first.',
+      },
+    ],
+    docRefs: [
+      { file: 'apps/web-services/src/services/subscriberChannelDelivery.ts', note: 'withDeliveryRetries and deliverCode: attempts, backoff, retryable:false.' },
+      { file: 'apps/web-services/src/services/subscriberExecutionService.ts', note: 'The terminal-delivery idempotency check; RESENDABLE_TYPES (EMAIL, TEXT, API).' },
+      { file: 'apps/web-services/src/services/stageTransitionService.ts', note: 'announce: best-effort, after the commit.' },
+    ],
+    activity: PIPELINE_ACTIVITY,
+    questions: [
+      {
+        q: 'In the noticeboard story, which Synapse object is the "receipt book" that stops the courier from handing the same card to the same villager twice?',
+        options: [
+          'The PubSubEvent row',
+          'The PubSubDelivery row, unique on (eventId, subscriberId)',
+          'The Kafka consumer group',
+          'The subscriber\'s config',
+        ],
+        correct: 1,
+        explanation: 'The executor looks for an existing delivery for (event, subscriber). If it is already DELIVERED, SKIPPED or FAILED it returns without running anything. The event is the card; the subscriber row is the sign-up sheet.',
+      },
+      {
+        q: 'What problem did a message QUEUE solve that direct calls had, and what did it still not solve?',
+        options: [
+          'It solved coupling in time (the consumer can be down), but each message goes to one consumer, so telling three systems still means knowing three queues',
+          'It solved duplicate delivery completely',
+          'It let the sender get an immediate answer from the receiver',
+          'It removed the need for any naming convention',
+        ],
+        correct: 0,
+        explanation: 'Queues decouple in time and smooth load. Publish/subscribe (topics) was the next step: one announcement, a copy for every subscriber, so the publisher no longer knows who cares.',
+      },
+      {
+        q: 'Why do Synapse topic names look like agreements:service-agreement:proposal:stage-changed:signed, and who writes them?',
+        options: [
+          'A developer types each one into the Topics tab',
+          'The topic seeder derives one per declared move from the transitions in each STAGE List item, so the vocabulary has one source',
+          'Kafka generates them',
+          'They are generated at runtime when the first event is emitted',
+        ],
+        correct: 1,
+        explanation: 'Each List item declares which moves are allowed. seedPubSubTopics turns every declared move into a registered topic and the stage engine announces on it. A move the List does not declare cannot happen and has no topic. New moves need the seeder run.',
+      },
+      {
+        q: 'The agreement is moved to Signed, the row commits, and the emit then throws. What is true?',
+        options: [
+          'The agreement rolls back to Proposal',
+          'Kafka will redeliver the event later',
+          'The agreement stays Signed, nothing was announced, and no lead moves; the error is only in the logs',
+          'The lead handler runs anyway because it polls agreements',
+        ],
+        correct: 2,
+        explanation: 'announce wraps the emit in try/catch and logs it as non-fatal: the engine never un-moves a row for a failed announcement. There is no event row, so there is nothing to redeliver. Moving the agreement on (for example to Active, which also has advancesLeadTo) announces again.',
+      },
+      {
+        q: 'The lead handler throws on all attempts. The delivery shows FAILED. What can an admin do?',
+        options: [
+          'Press Resend in Deliveries and it runs again',
+          'Nothing in the UI: the server refuses to resend CODE subscribers, and a FAILED row is terminal, so a fresh announcement is needed',
+          'Wait; it retries every hour forever',
+          'Delete the PubSubEvent row',
+        ],
+        correct: 1,
+        explanation: 'The Resend button appears on any FAILED row, but only EMAIL, TEXT and API deliveries can be resent. A CODE handler\'s side effects are its own business to make safe. The handler did 3 attempts (2 s then 4 s apart) before ending FAILED.',
+      },
+      {
+        q: 'You publish the "signed" topic by hand from PubSub Admin to test. What does the lead subscriber record?',
+        options: [
+          'DELIVERED and the lead converts',
+          'SKIPPED: an externally published event is refused by a CODE handler that has not opted in',
+          'FAILED with a shape error',
+          'Nothing',
+        ],
+        correct: 1,
+        explanation: 'Every HTTP publish path stamps _emittedBy. CODE handlers are assumed to act on their payload, so they are refused marked events unless registered ignoresExternalEvents or acceptsExternalEvents. Test by moving a real test agreement through the stage engine.',
+      },
+      {
+        q: 'In the planned bulk email, why is "apply status, note and follow-up" a separate subscriber from the one that sends?',
+        options: [
+          'Because one subscriber cannot do two things',
+          'Because a failure after the email went out would otherwise retry the send and email the lead twice',
+          'Because notes need a different Kafka topic',
+          'Because comms.email.deliver forbids extra work',
+        ],
+        correct: 1,
+        explanation: 'Failure isolation. The send is the step you must not repeat; the status move, the note and the follow-up can all be made idempotent. Separate subscribers have separate deliveries and retries.',
+      },
+      {
+        q: 'Which pieces of the bulk email plan already exist on stage?',
+        options: [
+          'Template approval, the send run and the unsubscribe page',
+          'sendTemplatedEmail, the comms:email:requested topic with the comms.email.deliver subscriber, the emailTemplate List, advanceStageIfAllowed and campaignMember edges',
+          'The batch tick and the after-send subscriber',
+          'Everything; only the screens are missing',
+        ],
+        correct: 1,
+        explanation: 'Approval metadata, the send run, the batch tick, lead unsubscribe and the after-send subscriber are the new work. And one thing even the "reused" side needs checking: a signal that an email was sent, which comms.email.deliver does not emit today.',
+      },
+      {
+        q: 'The Deliveries tab shows DELIVERED for the lead subscriber but the lead is still New. Which statement is correct?',
+        options: [
+          'DELIVERED means the lead moved, so the database must be wrong',
+          'The handler may have returned success with a skipped reason; the reason is not stored on the delivery, so you check the rule, the customer identity and the leads yourself',
+          'The Resend button will fix it',
+          'Kafka lost the payload',
+        ],
+        correct: 1,
+        explanation: 'DELIVERED means the handler returned success. Skips (no advancesLeadTo because a seeder did not run, internal organization, no customer identity, no matching open lead) are all success. Business name mismatches also keep a lead from matching.',
       },
     ],
   },
