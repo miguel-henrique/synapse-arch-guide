@@ -27,6 +27,8 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
   const { p, status } = progress;
   const [active, setActive] = useState<string | null>(moduleFromHash);
   const [navOpen, setNavOpen] = useState(false);
+  const [focus, setFocus] = useState(() => localStorage.getItem('psc-focus') === '1');
+  const toggleFocus = () => setFocus(f => { localStorage.setItem('psc-focus', f ? '0' : '1'); return !f; });
 
   useEffect(() => {
     const onHash = () => { if (window.location.hash.startsWith('#/pubsub') || window.location.hash.startsWith('#/deepdives/pubsub')) setActive(moduleFromHash()); };
@@ -145,12 +147,16 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
 
   return (
     <div className="kit-page psc">
-      <div className="psc-layout">
+      <div className={`psc-layout ${focus ? 'psc-layout--focus' : ''}`}>
+        {focus && (
+          <button className="psc-focus-btn psc-focus-btn--show" onClick={toggleFocus} title="Show the module list">☰ Modules</button>
+        )}
         <aside className={`psc-side ${navOpen ? 'psc-side--open' : ''}`}>
           <button className="psc-side__toggle" onClick={() => setNavOpen(o => !o)} aria-expanded={navOpen}>
             ☰ Modules <span>{mod.icon} {index + 1}/{MODULES.length}</span>
           </button>
           <div className="psc-side__body">
+            <button className="psc-focus-btn" onClick={toggleFocus} title="Hide the module list to focus on the content">« Hide sidebar</button>
             <button className="psc-side__home" onClick={() => go(null)}>← Course map</button>
             {bar}
             {PARTS.map((pt, pi) => (
