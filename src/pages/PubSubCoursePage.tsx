@@ -149,14 +149,14 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
     <div className="kit-page psc">
       <div className={`psc-layout ${focus ? 'psc-layout--focus' : ''}`}>
         {focus && (
-          <button className="psc-focus-btn psc-focus-btn--show" onClick={toggleFocus} title="Exit focus mode and show the module list">☰ Exit focus mode</button>
+          <button className="psc-focus-btn psc-focus-btn--show" onClick={toggleFocus} title="Exit full screen and show the module list">☰ Exit full screen</button>
         )}
         <aside className={`psc-side ${navOpen ? 'psc-side--open' : ''}`}>
           <button className="psc-side__toggle" onClick={() => setNavOpen(o => !o)} aria-expanded={navOpen}>
             ☰ Modules <span>{mod.icon} {index + 1}/{MODULES.length}</span>
           </button>
           <div className="psc-side__body">
-            <button className="psc-focus-btn" onClick={toggleFocus} title="Hide the module list to focus on the content">« Focus mode</button>
+            <button className="psc-focus-btn" onClick={toggleFocus} title="Hide the module list to focus on the content">« Full screen</button>
             <button className="psc-side__home" onClick={() => go(null)}>← Course map</button>
             {bar}
             {PARTS.map((pt, pi) => (
