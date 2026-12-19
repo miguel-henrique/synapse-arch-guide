@@ -71,7 +71,13 @@
 
 .psc-main { min-width: 0; }
 .psc-mhead { margin-bottom: 1.5rem; }
-.psc-mhead .section__desc { max-width: 760px; }
+.psc-mhead .section__desc,
+.psc-main .course__intro,
+.psc-main .kit-prose,
+.psc-main .kit-section__intro { max-width: none; }
+.psc-fontctl { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; color: var(--text-faint); font-size: 0.78rem; }
+.psc-fontctl .psc-focus-btn { margin-bottom: 0; }
+.psc-fontctl .psc-focus-btn:disabled { opacity: 0.35; cursor: default; }
 .psc-main .course__intro { margin-bottom: 2rem; }
 .psc-quiz { margin-top: 2.5rem; scroll-margin-top: 90px; }
 .psc-footer {
@@ -92,7 +98,7 @@
 .psc-focus-btn--show { justify-self: start; margin-bottom: 0; }
 
 @media (max-width: 900px) {
-  .psc-focus-btn { display: none; }
+  .psc-side .psc-focus-btn, .psc-focus-btn--show { display: none; }
   .psc-layout--focus .psc-side { display: block; }
   .psc-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .psc-side { position: static; max-height: none; overflow: visible; }

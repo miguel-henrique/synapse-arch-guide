@@ -28,6 +28,13 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
   const [active, setActive] = useState<string | null>(moduleFromHash);
   const [navOpen, setNavOpen] = useState(false);
   const [focus, setFocus] = useState(() => localStorage.getItem('psc-focus') === '1');
+  const SIZES = [100, 115, 130, 150, 175];
+  const [size, setSize] = useState(() => { const v = Number(localStorage.getItem('psc-size')); return SIZES.includes(v) ? v : 100; });
+  const bump = (d: number) => setSize(cur => {
+    const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(cur) + d))]!;
+    localStorage.setItem('psc-size', String(next));
+    return next;
+  });
   const toggleFocus = () => setFocus(f => { localStorage.setItem('psc-focus', f ? '0' : '1'); return !f; });
 
   useEffect(() => {
@@ -177,6 +184,13 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
         </aside>
 
         <article className="psc-main" key={mod.id}>
+          <div className="psc-fontctl" role="group" aria-label="Text size">
+            <button className="psc-focus-btn" onClick={() => bump(-1)} disabled={size === SIZES[0]} title="Smaller text">A−</button>
+            <span>{size}%</span>
+            <button className="psc-focus-btn" onClick={() => bump(1)} disabled={size === SIZES[SIZES.length - 1]} title="Larger text">A+</button>
+            {size !== 100 && <button className="psc-focus-btn" onClick={() => { localStorage.setItem('psc-size', '100'); setSize(100); }}>Reset</button>}
+          </div>
+          <div className="psc-zoom" style={{ zoom: size / 100 }}>
           <header className="psc-mhead">
             <div className="section__label">{part.title} · Module {index + 1} of {MODULES.length} · ~{mod.minutes} min</div>
             <h1 className="section__title">{mod.icon} {mod.title}</h1>
@@ -218,6 +232,7 @@ export default function PubSubCoursePage({ setPage }: { setPage: (p: Page) => vo
                 : <button className="psc-btn psc-btn--primary" onClick={() => go(null)}>Finish: course map 🎓</button>}
             </div>
           </footer>
+          </div>
         </article>
       </div>
     </div>
