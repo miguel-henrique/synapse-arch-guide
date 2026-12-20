@@ -94,7 +94,7 @@
   justify-content: space-between;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
-  background: rgba(0,0,0,0.2);
+  background: rgba(var(--ov-inv), 0.2);
 }
 
 .list-card__name {
@@ -120,10 +120,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(var(--ov), 0.03);
   transition: background var(--t);
 }
-.list-card__value:hover { background: rgba(255,255,255,0.02); }
+.list-card__value:hover { background: rgba(var(--ov), 0.02); }
 .list-card__value:last-child { border-bottom: none; }
 
 .list-card__value-text {
@@ -179,7 +179,7 @@
 
 .r-node {
   background: var(--bg2);
-  border: 1px solid rgba(255,255,255,0.06);
+  border: 1px solid rgba(var(--ov), 0.06);
   border-left: 2px solid var(--r-color);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -191,8 +191,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem 1rem;
-  background: rgba(0,0,0,0.15);
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  background: rgba(var(--ov-inv), 0.15);
+  border-bottom: 1px solid rgba(var(--ov), 0.04);
 }
 
 .r-node__name {

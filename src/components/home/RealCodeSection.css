@@ -10,7 +10,7 @@
   display: flex;
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
-  background: rgba(0,0,0,0.2);
+  background: rgba(var(--ov-inv), 0.2);
 }
 
 .code-viewer__tab {
@@ -31,7 +31,7 @@
 .code-viewer__tab--active {
   color: var(--tab-color) !important;
   border-bottom-color: var(--tab-color) !important;
-  background: rgba(255,255,255,0.03);
+  background: rgba(var(--ov), 0.03);
 }
 
 .code-viewer__body { padding: 0; }
@@ -76,7 +76,7 @@
   align-items: center;
   gap: 0.75rem;
   background: var(--bg3);
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(var(--ov), 0.08);
   border-left: 3px solid var(--node-color);
   border-radius: var(--radius-sm);
   padding: 0.75rem 1.25rem;

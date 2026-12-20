@@ -38,7 +38,59 @@
   --t:         200ms ease;
   --t-slow:    400ms ease;
 
+  /* theme-aware helpers: tint = "contrast overlay", used as rgba(var(--ov), a) */
+  --ov:        255,255,255;
+  --ov-inv:    0,0,0;
+  --shadow-rgb:0,0,0;
+  --nav-bg:    rgba(10,10,15,0.85);
+  --drawer-bg: #13131c;
+  --card-shadow: 0 1px 0 rgba(var(--ov),0.04) inset;
+
   color-scheme: dark;
+}
+
+/* ── Light theme ───────────────────────────────────────────────────────
+   Same tokens, re-mapped. Neon accents are darkened so they stay readable
+   as text on white; translucent tints (rgba(accent, .08)) keep working. */
+:root[data-theme='light'] {
+  --bg:        #f5f5fb;
+  --bg2:       #ececf6;
+  --bg3:       #e3e3f0;
+  --surface:   #ffffff;
+  --surface2:  #f0f0f9;
+  --border:    rgba(30,30,80,0.10);
+  --border2:   rgba(30,30,80,0.20);
+
+  --purple:    #6a59f0;
+  --purple-l:  #5445d6;
+  --purple-d:  #4c3fcc;
+  --teal:      #00957c;
+  --teal-l:    #007a67;
+  --orange:    #e8590c;
+  --orange-l:  #c2410c;
+  --pink:      #d41f7d;
+  --blue:      #1d70d6;
+  --green:     #0b8a4b;
+  --yellow:    #a86a00;
+
+  --text:      #1a1a2e;
+  --text-dim:  #52526b;
+  --text-faint:#9696ae;
+
+  --ov:        30,30,80;
+  --ov-inv:    30,30,80;
+  --shadow-rgb:40,40,100;
+  --nav-bg:    rgba(245,245,251,0.82);
+  --drawer-bg: #ffffff;
+  --card-shadow: 0 1px 2px rgba(40,40,100,0.06), 0 4px 16px rgba(40,40,100,0.05);
+
+  color-scheme: light;
+}
+
+/* Smooth cross-fade only while the user is flipping the switch */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease,
+              fill 300ms ease, stroke 300ms ease, box-shadow 300ms ease !important;
 }
 
 html {
@@ -150,3 +202,8 @@ pre code { background: none; padding: 0; }
 .animate-float     { animation: float 3s ease-in-out infinite; }
 .animate-glow      { animation: glow 2.5s ease-in-out infinite; }
 .animate-spin-slow { animation: spin-slow 8s linear infinite; }
+
+/* Light mode: lift surfaces with a soft shadow instead of relying on borders */
+:root[data-theme='light'] :is(.card, .psc-card, .lc__panel, .su-walk__card, .vg__card, .sc-panel, .sc-tabcard) {
+  box-shadow: var(--card-shadow);
+}

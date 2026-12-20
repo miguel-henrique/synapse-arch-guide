@@ -83,7 +83,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-faint);
-  background: rgba(255,255,255,0.04);
+  background: rgba(var(--ov), 0.04);
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
   white-space: nowrap;

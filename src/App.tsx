@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import PasswordGate from './components/PasswordGate';
 import Nav from './components/Nav';
+import ThemeToggle from './components/ThemeToggle';
+import './hooks/useTheme';
 import HomePage from './pages/HomePage';
 import FitsTogetherPage from './pages/FitsTogetherPage';
 import ErpPage from './pages/ErpPage';
@@ -49,7 +51,7 @@ export default function App() {
     return false;
   }
 
-  if (!authed) return <PasswordGate onAuth={handleAuth} />;
+  if (!authed) return (<><ThemeToggle floating /><PasswordGate onAuth={handleAuth} /></>);
 
   return (
     <>

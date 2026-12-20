@@ -31,7 +31,7 @@
 .arch-layer--active {
   background: var(--surface2);
   border-color: var(--layer-color);
-  box-shadow: 0 0 0 1px var(--layer-color), 0 8px 30px rgba(0,0,0,0.3);
+  box-shadow: 0 0 0 1px var(--layer-color), 0 8px 30px rgba(var(--shadow-rgb), 0.3);
 }
 
 .arch-layer__left {
@@ -72,7 +72,7 @@
   font-size: 0.72rem;
   font-family: monospace;
   padding: 0.2em 0.6em;
-  background: rgba(255,255,255,0.04);
+  background: rgba(var(--ov), 0.04);
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--text-dim);

@@ -23,7 +23,7 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    radial-gradient(circle, rgba(var(--ov), 0.06) 1px, transparent 1px);
   background-size: 32px 32px;
   mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
@@ -184,7 +184,7 @@
   box-shadow: 0 8px 32px rgba(124,108,255,0.45);
 }
 .hero__cta--secondary {
-  background: rgba(255,255,255,0.04);
+  background: rgba(var(--ov), 0.04);
   color: var(--text);
   border: 1px solid var(--border2);
   backdrop-filter: blur(8px);

@@ -138,5 +138,5 @@
   white-space: nowrap;
 }
 .md__table tr:last-child td { border-bottom: none; }
-.md__table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.md__table tbody tr:hover { background: rgba(var(--ov), 0.02); }
 .md__table code { word-break: break-word; }

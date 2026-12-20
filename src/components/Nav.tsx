@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import './Nav.css';
 import { type Page, PAGES } from '../types';
+import ThemeToggle from './ThemeToggle';
 
 interface Props {
   page: Page;
@@ -43,7 +44,9 @@ export default function Nav({ page, setPage }: Props) {
           ))}
         </div>
 
-        {/* Mobile hamburger */}
+        <div className="nav__actions">
+          <ThemeToggle />
+
         <button
           className="nav__burger"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -56,6 +59,7 @@ export default function Nav({ page, setPage }: Props) {
             <span />
           </span>
         </button>
+        </div>
       </div>
 
       {/* Off-canvas drawer — portaled to body so it escapes the nav's
@@ -67,6 +71,7 @@ export default function Nav({ page, setPage }: Props) {
             <aside className="nav__drawer nav__drawer--open">
               <div className="nav__drawer-head">
                 <span className="nav__drawer-title">Menu</span>
+                <ThemeToggle />
                 <button
                   className="nav__drawer-close"
                   aria-label="Close menu"

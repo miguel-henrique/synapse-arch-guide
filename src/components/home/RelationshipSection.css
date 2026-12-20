@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  background: rgba(0,0,0,0.15);
+  background: rgba(var(--ov-inv), 0.15);
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
   gap: 1rem;
@@ -86,7 +86,7 @@
   flex-wrap: wrap;
   padding: 0.75rem 1.5rem;
   border-bottom: 1px solid var(--border);
-  background: rgba(0,0,0,0.08);
+  background: rgba(var(--ov-inv), 0.08);
 }
 
 .rel-demo__filter-label {
@@ -117,7 +117,7 @@
 .rel-filter-btn--active {
   border-color: var(--rf-color) !important;
   color: var(--rf-color) !important;
-  background: rgba(255,255,255,0.04) !important;
+  background: rgba(var(--ov), 0.04) !important;
 }
 
 .rel-graph {
